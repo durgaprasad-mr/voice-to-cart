@@ -1,0 +1,65 @@
+name: Validate Dataset & Schema
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      adapter:
+        description: Public Hugging Face adapter ID for a base-versus-adapter benchmark
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  validate-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install validation dependencies
+        run: python -m pip install "pydantic>=2.10,<3"
+      - name: Validate CSV and generate JSONL splits
+        run: python src/prepare_data.py
+      - name: Verify benchmark scoring on known outputs
+        run: python -m eval.benchmark --check-gold
+
+  benchmark-models:
+    if: github.event_name == 'workflow_dispatch' && inputs.adapter != ''
+    needs: validate-pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install CPU inference dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.6,<3"
+          python -m pip install "pydantic>=2.10,<3" "transformers==4.57.6" "peft==0.18.1" "accelerate>=1.6,<2"
+      - name: Run held-out benchmark
+        env:
+          ADAPTER_ID: ${{ inputs.adapter }}
+        run: |
+          if [[ ! "$ADAPTER_ID" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+            echo "Enter a public Hugging Face adapter ID in owner/repo format."
+            exit 1
+          fi
+          python src/prepare_data.py
+          python -m eval.benchmark --adapter "$ADAPTER_ID" --output temp/benchmark.json
+      - name: Upload benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-report
+          path: temp/benchmark.json

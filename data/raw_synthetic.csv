@@ -1,0 +1,345 @@
+enhanced_prompt,enhanced_completion
+Order update: 1 kg fish fillets. Cancel. Add 1 kg whole fish (రోహు చేప). Cleaned or not? Cleaned please. And 1 lemon (నిమ్మకాయ). Just one lemon.,"{""items"":[{""name"":""రోహు చేప (Whole Fish, Cleaned)"",""quantity"":1,""unit"":""kg""},{""name"":""నిమ్మకాయ (Lemon)"",""quantity"":1,""unit"":""piece""}],""clarification_questions"":[]}"
+"Naku 2 kg Basmati rice kavali, mariyu 500g sugar. Wait, sugar vaddu le, danini remove cheyyi. Instead, 1 kg onions add cheyyi. Ok, final ga: 2 kg rice and 1 kg onions.","{""items"": [{""name"": ""Basmati rice"", ""quantity"": 2, ""unit"": ""kg""}, {""name"": ""onions"", ""quantity"": 1, ""unit"": ""kg""}], ""clarification_questions"": []}"
+"Customer: ""I want 2kg of brinjals and 1kg of ladyfinger.""
+Customer: ""Ladyfinger quantity 500g కి మార్చండి. Add some pumpkins.""","{""items"":[{""name"":""brinjals"",""quantity"":2,""unit"":""kg""},{""name"":""ladyfinger"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[""Pumpkins ఎంత quantity కావాలి? దయచేసి unit కూడా specify చేయండి.""]}"
+"Okay, let's start the order for tonight's dinner. Naku 5 kilos Basmati rice kavali, and please add some organic kale too. Oh wait, actually change the rice quantity to 3 kilos only. Also, spices kavali: cumin seeds, turmeric powder, and garam masala. But hold on, don't add the garam masala actually, cancel that one. And for the cumin seeds, I need 200 grams. Wait, did I say the kale quantity? I need 1 bunch.","{""items"":[{""name"":""Basmati rice"",""quantity"":3,""unit"":""kg""},{""name"":""organic kale"",""quantity"":1,""unit"":""bunch""},{""name"":""cumin seeds"",""quantity"":200,""unit"":""grams""}],""clarification_questions"":[""Turmeric powder entha kavali? How many grams or packets?""]}"
+"Hi, I need to finalize my grocery order for tonight's curry. Initially I said 2 kilos of rice, but actually make it 3 kilos. Also add 1 kg onions and half kg tomatoes. Wait, cancel the tomatoes, we have some left. Oh, and I need coriander leaves too. How much does one bundle cost? Also, did you include the green chiles? I forgot to specify the count.","{""items"":[{""name"":""rice"",""quantity"":3,""unit"":""kg""},{""name"":""onion"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[""How many bundles of coriander leaves should I pack?"",""How many green chilies should I pack?""]}"
+"Customer: ""I need 1kg of spinach and 1kg of cabbage.""
+Customer: ""Cabbage cancel చేయండి. Spinach quantity 2kg చేయండి.""","{""items"":[{""name"":""spinach"",""quantity"":2,""unit"":""kg""}],""clarification_questions"":[]}"
+Cancel the 1 kg fish (చేపలు). Replace with 1 kg prawns (రొయ్యలు). Add 1 packet lemon juice (నిమ్మ రసం). Is the lemon juice fresh or concentrate? Need fresh if possible.,"{""items"":[{""name"":""Prawns (రొయ్యలు)"",""quantity"":1,""unit"":""kg""},{""name"":""Fresh lemon juice (నిమ్మ రసం)"",""quantity"":1,""unit"":""packet""}],""clarification_questions"":[]}"
+"నాకు 1 kg మిరపకాయ పొడి (chili powder) కావాలి. Wait, make it 500g mild and 500g hot. Also add 1 kg ఉప్పు (salt). Is the salt iodized? Need iodized salt.","{""items"":[{""name"":""mild chili powder"",""quantity"":500,""unit"":""g""},{""name"":""hot chili powder"",""quantity"":500,""unit"":""g""},{""name"":""iodized salt"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[]}"
+"Customer: ""I need 5kg of onions and 2kg of potatoes.""
+Customer: ""Onions quantity 2kg కి తగ్గించండి. And add 1kg carrots.""","{""items"":[{""name"":""onions"",""quantity"":2,""unit"":""kg""},{""name"":""potatoes"",""quantity"":2,""unit"":""kg""},{""name"":""carrots"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[]}"
+"నాకు 500g షాంపూ (shampoo) కాదు, sorry wrong item. I need 500g షాంపూ వంటిది కాదు, 500g శనగపప్పు (chana dal) కావాలి. And 1 kg తువర పప్పు (toor dal). Clarify the price of toor dal.","{""items"":[{""name"":""శనగపప్పు (chana dal)"",""quantity"":500,""unit"":""g""},{""name"":""తువర పప్పు (toor dal)"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[]}"
+"Customer: ""Please add 2kg of mangoes and 1kg of grapes.""
+Customer: ""Grapes quantity 500g కి మార్చండి. Add some papayas.""","{""items"":[{""name"":""mangoes"",""quantity"":2,""unit"":""kg""},{""name"":""grapes"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[""Papayas quantity and unit specify చేయండి.""]}"
+"Hi, I need to update my grocery order for tonight's meal prep. Initially I asked for 2 kilos of Basmati rice, but can you change that to 3 kilos? Also, please add 500 grams of Toor dal. Oh, and remove the spinach I added earlier, we have enough at home. Wait, one more thing - I need onions too, but I'm not sure how many.","{""items"":[{""name"":""Basmati rice"",""quantity"":3,""unit"":""kg""},{""name"":""Toor dal"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[""Onions kitna kavali? Do you need them in kg or as a count of pieces?""]}"
+Need 1 kg ఉప్మా రవ్వ (upma rava). Change to idli rava. Add 1 kg పచ్చి పప్పు (moong dal). Split or whole? Split moong dal. And 50g ఆవాలు (mustard).,"{""items"":[{""name"":""idli rava"",""quantity"":1,""unit"":""kg""},{""name"":""split moong dal"",""quantity"":1,""unit"":""kg""},{""name"":""mustard"",""quantity"":50,""unit"":""g""}],""clarification_questions"":[]}"
+Cancel the 1 kg chicken legs. Add 1 kg chicken breast. And 1 packet tikka masala. Is the masala ready to use or need mixing? Need ready to use.,"{""items"":[{""name"":""Chicken breast"",""quantity"":1,""unit"":""kg""},{""name"":""Ready to use Tikka masala"",""quantity"":1,""unit"":""packet""}],""clarification_questions"":[]}"
+"Customer: ""Hi, please add 1kg of salt and some black pepper.""
+Customer: ""Black pepper 100g చాలు. Salt quantity 500g కి మార్చండి.""","{""items"": [{""name"": ""salt"", ""quantity"": 500, ""unit"": ""g""}, {""name"": ""black pepper"", ""quantity"": 100, ""unit"": ""g""}], ""clarification_questions"": []}"
+"Hi, I need to order 2 liters of నూనె (oil), but make it groundnut oil. Oh, and cancel the పప్పు (dal) I asked for earlier. How much చింతపండు (tamarind) do we have? Need 500 grams.","{""items"":[{""name"":""Groundnut Oil"",""quantity"":2,""unit"":""liters""},{""name"":""Tamarind"",""quantity"":500,""unit"":""grams""}],""clarification_questions"":[]}"
+"Customer: ""Please add 2kg of apples and 1kg of oranges.""
+Customer: ""Oranges quantity 500g కి మార్చండి. Add some pears.""","{""items"":[{""name"":""apples"",""quantity"":2,""unit"":""kg""},{""name"":""oranges"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[""Pears quantity మరియు unit specify చేయండి.""]}"
+Order: 1 kg ice cream. Vanilla or chocolate? Vanilla. Change to 2 liters. Add 1 kg waffle cones. And 1 bottle chocolate syrup. Is the syrup thick?,"{""items"":[{""name"":""Vanilla ice cream"",""quantity"":2,""unit"":""liters""},{""name"":""Waffle cones"",""quantity"":1,""unit"":""kg""},{""name"":""Chocolate syrup"",""quantity"":1,""unit"":""bottle""}],""clarification_questions"":[]}"
+"Hi, I need to update my grocery order. Start with 2 kg of Uncle Kol and 1 kg of Lal Mirch. Actually, wait—cancel the Lal Mirch completely. Instead, add 500 grams of Turmeric powder. Also, I think I typed the quantity for Uncle Kol wrong earlier; make that 3 kg, not 2. Can you confirm the final list?","{""items"":[{""name"":""Uncle Kol"",""quantity"":3,""unit"":""kg""},{""name"":""Turmeric powder"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[]}"
+నాకు 1 kg టమోటాలు (tomatoes) కావాలి. Cancel tomatoes. Add 1 kg వంకాయ (brinjal). Small or big? Small brinjals. And 100g మెంతి పొడి (fenugreek powder).,"{""items"":[{""name"":""చిన్న వంకాయ (small brinjals)"",""quantity"":1,""unit"":""kg""},{""name"":""మెంతీ పొడి (fenugreek powder)"",""quantity"":100,""unit"":""g""}],""clarification_questions"":[]}"
+"Customer: ""నాకు 2 liters of coconut oil and 1kg of salt కావాలి.""
+Customer: ""Salt quantity 500g కి మార్చండి. Add some black pepper.""","{""items"":[{""name"":""coconut oil"",""quantity"":2,""unit"":""liters""},{""name"":""salt"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[""Black pepper quantity మరియు unit specify చేయండి.""]}"
+"Customer: ""నాకు 1kg sugar and 2 packets of milk కావాలి.""
+Customer: ""Sugar quantity correct కాదు, 500g చేయండి. And add 1kg onions.""","{""items"":[{""name"":""sugar"",""quantity"":500,""unit"":""g""},{""name"":""milk"",""quantity"":2,""unit"":""packet""},{""name"":""onions"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[]}"
+"Customer: ""నాకు 2kg of oranges and 2kg of mangoes కావాలి.""
+Customer: ""Mangoes quantity 1kg కి మార్చండి. Add some papayas.""","{""items"":[{""name"":""oranges"",""quantity"":2,""unit"":""kg""},{""name"":""mangoes"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[""Papayas ki entha quantity kavalo unit tho paatu తెలపండి.""]}"
+"Hi, need 1 kg పాలకూర (spinach). Change to 2 bunches. Add 1 kg గోంగూర (sorrel leaves). Is sorrel available fresh? Yes. And 500g బచ్చలి కూర (malabar spinach).","{""items"":[{""name"":""పాలకూర (spinach)"",""quantity"":2,""unit"":""bunches""},{""name"":""తాజా గోంగూర (fresh sorrel leaves)"",""quantity"":1,""unit"":""kg""},{""name"":""బచ్చలి కూర (malabar spinach)"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[]}"
+"Customer: ""I want 2 liters of milk and 1kg of butter.""
+Customer: ""Butter quantity 500g కి మార్చండి. Add some cheese.""","{""items"":[{""name"":""milk"",""quantity"":2,""unit"":""liters""},{""name"":""butter"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[""Cheese ఎంత quantity కావాలి మరియు unit ఏది specify చేయండి.""]}"
+"Customer: ""Hello, I want 1 packet of tea powder and 1kg of coffee powder.""
+Customer: ""Tea powder quantity 2 packets చేయండి. Coffee powder cancel చేయండి.""","{""items"":[{""name"":""tea powder"",""quantity"":2,""unit"":""packet""}],""clarification_questions"":[]}"
+"హలో, 1 kg కిడ్నీ బీన్స్ (kidney beans) add చేయండి. Wait, I already have some, so cancel that. Instead give me 500g రాజ్మా (rajma) packets. How many packets in 500g?","{""items"":[{""name"":""రాజ్మా (rajma)"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[]}"
+"Customer: ""Please add 1kg of spinach and 1kg of coriander leaves.""
+Customer: ""Coriander leaves cancel చేయండి. Spinach quantity 500g కి మార్చండి.""","{
+  ""items"": [
+    {
+      ""name"": ""spinach"",
+      ""quantity"": 500,
+      ""unit"": ""g""
+    }
+  ],
+  ""clarification_questions"": []
+}"
+Need 1 kg మష్రూమ్స్ (mushrooms). Change to 200g. Add 1 packet pasta. Which shape pasta? Penne. And 1 jar red sauce. Is the sauce spicy?,"{""items"":[{""name"":""మష్రూమ్స్ (mushrooms)"",""quantity"":200,""unit"":""g""},{""name"":""Penne pasta"",""quantity"":1,""unit"":""packet""},{""name"":""Red sauce"",""quantity"":1,""unit"":""jar""}],""clarification_questions"":[]}"
+"నాకు 12 ఇడ్లీలు (idlis) ready-to-eat కావాలి. Wait, no, I need raw rice batter. 1 kg batter. Add 1 jar పచ్చడి (pickle). Mango pickle or lemon? Mango pickle.","{""items"":[{""name"":""Raw rice batter (పచ్చి బియ్యం పిండి)"",""quantity"":1,""unit"":""kg""},{""name"":""Mango pickle (మామిడి ఊరగాయ)"",""quantity"":1,""unit"":""jar""}],""clarification_questions"":[]}"
+"నాకు 1 kg క్యాలీఫ్లవర్ (cauliflower) కావాలి. Actually, make it 2 heads. Add 1 kg పాలకూర (spinach). Do you wash the spinach before packing? Need clean spinach. And 100g మిరియాలు (peppercorns).","{""items"":[{""name"":""క్యాలీఫ్లవర్ (Cauliflower)"",""quantity"":2,""unit"":""heads""},{""name"":""Clean పాలకూర (spinach)"",""quantity"":1,""unit"":""kg""},{""name"":""మిరియాలు (Peppercorns)"",""quantity"":100,""unit"":""g""}],""clarification_questions"":[]}"
+"Customer: ""Please add 1kg of wheat flour and 1kg of maida.""
+Customer: ""Maida cancel చేయండి. Wheat flour quantity 5kg చేయండి.""","{""items"":[{""name"":""wheat flour"",""quantity"":5,""unit"":""kg""}],""clarification_questions"":[]}"
+"Customer: ""Hi, naku 5kg Sona Masuri rice and 1kg Kandi pappu kavali. Also add 250g mirrors powder.""
+Customer: ""Wait, mirrors powder kaadu, it should be chilli powder! And actually, pappu 2kg cheyandi. Oh, and please remove the rice, nenu malli order chestanu.""
+Customer: ""Actually, naku konni curry vegetables kuda kavali. Tomato, Vankaya, and Carrot add cheyandi.""","{""items"":[{""name"":""Kandi pappu"",""quantity"":2,""unit"":""kg""},{""name"":""chilli powder"",""quantity"":250,""unit"":""g""}],""clarification_questions"":[""Tomato, Vankaya mariyu Carrot ki entha quantity kavali?"",""Veggetables ki emaina specific unit (kg leda grams) unda?""]}"
+"Customer: ""I want 2 liters of olive oil and 1kg of honey.""
+Customer: ""Honey quantity 500g కి మార్చండి. Add some cinnamon powder.""","{""items"":[{""name"":""olive oil"",""quantity"":2,""unit"":""liters""},{""name"":""honey"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[""Cinnamon powder quantity మరియు unit please specify చేయండి.""]}"
+"Customer: ""Hi, నాకు 1 packet of Basmati rice and 200g Ghee కావాలి.""
+Customer: ""Wait, Basmati rice packet size ఎంత? I want 1kg. Also add 100g turmeric powder.""","{""items"":[{""name"":""Basmati rice"",""quantity"":1,""unit"":""kg""},{""name"":""Ghee"",""quantity"":200,""unit"":""g""},{""name"":""turmeric powder"",""quantity"":100,""unit"":""g""}],""clarification_questions"":[]}"
+"Hi, naaku order modify cheyali. First, 2 kilos Basmati rice add cheyyi. Next, coriander kooda kavali but quantity ledhu, adhi clarify cheyali. Oh, and 3 red onions kooda pettu. Wait, Thai green chilies 10 kakunda 15 theesuko. Last minute change: onions vaddu, cancel cheyyi please.","{""items"":[{""name"":""basmati rice"",""quantity"":2,""unit"":""kg""},{""name"":""thai green chilies"",""quantity"":15,""unit"":""pieces""}],""clarification_questions"":[""Coriander kitna kavali? Grams lo leda kattulu (bunches) lo?""]}"
+నాకు 1 kg పనీర్ (paneer) కావాలి. Make it 500g. Add 1 packet malai kofta mix. Ready mix or spice only? Ready mix. And 1 kg basmati rice.,"{""items"":[{""name"":""Paneer"",""quantity"":500,""unit"":""g""},{""name"":""Malai Kofta Ready Mix"",""quantity"":1,""unit"":""packet""},{""name"":""Basmati Rice"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[]}"
+"Customer: ""Hi, నాకు 2kg Sona Masoori rice and 1kg Toor Dal కావాలి.""
+Customer: ""Actually, rice ని 5kg కి change చేయండి and add 1 packet of salt also.""","{""items"": [{""name"": ""Sona Masoori rice"", ""quantity"": 5, ""unit"": ""kg""}, {""name"": ""Toor Dal"", ""quantity"": 1, ""unit"": ""kg""}, {""name"": ""salt"", ""quantity"": 1, ""unit"": ""packet""}], ""clarification_questions"": []}"
+"Hi, I need to update my grocery order for tonight's meal prep. Originally I asked for 2 liters of Oatly blue carton milk, but actually make it 3 liters. Also, I want to add 3 bunches of cilantro (కొత్తిమీర) and 500 grams of red lentils (ఎర్ర పప్పు). Oh wait, cancel the turmeric I mentioned earlier, we have enough. But one thing - for the onions I just added in my head, I need 1 kg, but did you catch that? Also, how many pieces of ginger should I get?","{""items"":[{""name"":""Oatly blue carton milk"",""quantity"":3,""unit"":""liters""},{""name"":""cilantro"",""quantity"":3,""unit"":""bunches""},{""name"":""red lentils"",""quantity"":500,""unit"":""grams""},{""name"":""onion"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[""How much ginger would you like?""]}"
+"Customer: ""I need 1kg of green peas and 1kg of carrots.""
+Customer: ""Green peas cancel చేయండి. Carrots quantity 2kg చేయండి.""","{""items"":[{""name"":""carrots"",""quantity"":2,""unit"":""kg""}],""clarification_questions"":[]}"
+"నాకు 1 kg గోధుమలు (wheat grains) కావాలి. No, change to wheat flour (గోధుమ పిండి) 5 kg. Add 1 kg రవ్వ (rava). Fine rava or coarse? Fine rava please.","{
+  ""items"": [
+    {
+      ""name"": ""గోధుమ పిండి (Wheat flour)"",
+      ""quantity"": 5,
+      ""unit"": ""kg""
+    },
+    {
+      ""name"": ""సన్న రవ్వ (Fine rava)"",
+      ""quantity"": 1,
+      ""unit"": ""kg""
+    }
+  ],
+  ""clarification_questions"": []
+}"
+"Update my order: 2 kg బ్రోకలీ (broccoli) కావాలి అనుకున్నాను, but change to 1 kg. And add 1 can మక్కల గింజలు (sweet corn). Did I order cheese? If not, add 200g చీజ్ (cheese).","{""items"":[{""name"":""బ్రోకలీ (broccoli)"",""quantity"":1,""unit"":""kg""},{""name"":""మక్కల గింజలు (sweet corn)"",""quantity"":1,""unit"":""can""},{""name"":""చీజ్ (cheese)"",""quantity"":200,""unit"":""g""}],""clarification_questions"":[]}"
+"Customer: ""Please add 1kg of sugar and 1kg of salt.""
+Customer: ""Salt cancel చేయండి. Sugar quantity 2kg చేయండి.""","{""items"":[{""name"":""sugar"",""quantity"":2,""unit"":""kg""}],""clarification_questions"":[]}"
+"నాకు 1 kg పచ్చి బఠానీలు (green peas) కావాలి. Fresh or frozen? Fresh please. Add 1 kg మక్కల గింజలు (sweet corn). Fresh corn off the cob. And 1 potato (బంగాళదుంప) - wait, 1 kg potatoes.","{""items"":[{""name"":""పచ్చి బఠానీలు (Fresh Green Peas)"",""quantity"":1,""unit"":""kg""},{""name"":""మక్కల గింజలు (Fresh Sweet Corn off the cob)"",""quantity"":1,""unit"":""kg""},{""name"":""బంగళదుంపలు (Potatoes)"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[]}"
+"Bhaiya, naaku 5 pav bread mariyu 200g zeera kavali. Kani wait, nimbu vaddu ledu ani cheppu. Ah, mariyu 3 nimbu add cheyandi. Lux soap kuda 2 pieces teeseyandi. Final ga em items unnayi?","{""items"":[{""name"":""pav bread"",""quantity"":5,""unit"":""pieces""},{""name"":""zeera"",""quantity"":200,""unit"":""g""},{""name"":""nimbu"",""quantity"":3,""unit"":""pieces""}],""clarification_questions"":[]}"
+"నాకు 1 kg అన్నం (cooked rice) కాదు, raw rice 2 kg. Add 1 kg పప్పు (dal). Toor dal. And 1 jar పులిహోర పొడి (pulihora powder). How spicy is it?","{""items"":[{""name"":""Raw Rice"",""quantity"":2,""unit"":""kg""},{""name"":""Toor Dal (పప్పు)"",""quantity"":1,""unit"":""kg""},{""name"":""Pulihora Powder (పులిహోర పొడి)"",""quantity"":1,""unit"":""jar""}],""clarification_questions"":[]}"
+"Customer: ""నాకు 1kg of jaggery and 1kg of sugar కావాలి.""
+Customer: ""Sugar cancel చేయండి. Jaggery quantity 2kg చేయండి.""","{
+  ""items"": [
+    {
+      ""name"": ""jaggery"",
+      ""quantity"": 2,
+      ""unit"": ""kg""
+    }
+  ],
+  ""clarification_questions"": []
+}"
+"నాకు 1 kg వెజిటేబుల్ బిర్యానీ (veg biryani) ready to eat కావాలి. No, make it raw ingredients. 1 kg rice, 1 kg mixed veggies. Cut or whole? Cut veggies. And biryani masala.","{""items"":[{""name"":""Rice"",""quantity"":1,""unit"":""kg""},{""name"":""Mixed Veggies (Cut)"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[""How much biryani masala would you like, and in what unit?""]}"
+నాకు 500g కాజులు (cashews) కావాలి. Make it 1 kg. Add 500g బాదం పప్పు (almonds). Are the almonds raw or roasted? Raw please. And 100g పిస్తా (pistachios).,"{""items"":[{""name"":""కాజులు (cashews)"",""quantity"":1,""unit"":""kg""},{""name"":""బాదం పప్పు (raw almonds)"",""quantity"":500,""unit"":""g""},{""name"":""పిస్తా (pistachios)"",""quantity"":100,""unit"":""g""}],""clarification_questions"":[]}"
+నాకు 1 kg చికెన్ కర్రీ కట్స్ (chicken curry cuts) కావాలి. Make it boneless. Add 1 kg మటన్ క్యూబ్స్ (mutton cubes). Bone-in or boneless? Bone-in mutton. And 1 packet biryani rice.,"{""items"":[{""name"":""Boneless Chicken Curry Cuts"",""quantity"":1,""unit"":""kg""},{""name"":""Bone-in Mutton Cubes"",""quantity"":1,""unit"":""kg""},{""name"":""Biryani Rice"",""quantity"":1,""unit"":""packet""}],""clarification_questions"":[]}"
+"Customer: ""Please add 1kg of red chilies and 500g of coriander seeds.""
+Customer: ""Red chilies quantity 500g కి తగ్గించండి. Add some cumin seeds also.""","{""items"":[{""name"":""red chilies"",""quantity"":500,""unit"":""g""},{""name"":""coriander seeds"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[""Cumin seeds quantity ఎంత కావాలి?""]}"
+నాకు 1 kg బీట్ రూట్ (beetroot) కావాలి. Make it 3 pieces. Add 1 kg ముల్లంగి (radish). And 1 bunch కొత్తిమీర (coriander). Do you separate the roots? No roots please.,"{""items"":[{""name"":""బీట్ రూట్ (beetroot)"",""quantity"":3,""unit"":""pieces""},{""name"":""ముల్లంగి (radish)"",""quantity"":1,""unit"":""kg""},{""name"":""కొత్తిమీర (coriander, roots removed)"",""quantity"":1,""unit"":""bunch""}],""clarification_questions"":[]}"
+"Customer: ""నాకు 2 liters of mustard oil and 1kg of turmeric powder కావాలి.""
+Customer: ""Turmeric powder quantity 100g కి మార్చండి. Add some chili powder.""","{""items"":[{""name"":""mustard oil"",""quantity"":2,""unit"":""liters""},{""name"":""turmeric powder"",""quantity"":100,""unit"":""g""}],""clarification_questions"":[""Chili powder ఎంత quantity కావాలి? Unit కూడా specify చేయండి.""]}"
+"Customer: ""Please add 500g of cashew nuts and 500g of almonds.""
+Customer: ""Almonds quantity 250g కి తగ్గించండి. Add some walnuts.""","{""items"":[{""name"":""cashew nuts"",""quantity"":500,""unit"":""g""},{""name"":""almonds"",""quantity"":250,""unit"":""g""}],""clarification_questions"":[""Walnuts కొరకు quantity మరియు unit details provide చేయండి.""]}"
+"Customer: ""Please send 2kg potatoes and 1kg tomatoes.""
+Customer: ""Tomatoes వద్దు, remove them. Instead, add 250g green chilies and some ginger.""","{""items"":[{""name"":""potatoes"",""quantity"":2,""unit"":""kg""},{""name"":""green chilies"",""quantity"":250,""unit"":""g""}],""clarification_questions"":[""Ginger quantity entha kavalo mariyu unit enti please clarify cheyandi?""]}"
+"Hi, I need 1 kg క్యాబేజీ (cabbage). Change that to 2 kg. Also add 1 bunch పుదీనా (mint). Do you have fresh mint or packaged? I need fresh. And 100g యాలకులు (cardamom).","{""items"":[{""name"":""క్యాబేజీ (cabbage)"",""quantity"":2,""unit"":""kg""},{""name"":""తాజా పుదీనా (fresh mint)"",""quantity"":1,""unit"":""bunch""},{""name"":""యాలకులు (cardamom)"",""quantity"":100,""unit"":""g""}],""clarification_questions"":[]}"
+"Customer: ""నాకు 1kg of urad dal and 1kg of chana dal కావాలి.""
+Customer: ""Chana dal cancel చేయండి. Urad dal quantity 2kg చేయండి.""","{""items"":[{""name"":""urad dal"",""quantity"":2,""unit"":""kg""}],""clarification_questions"":[]}"
+"Order update: 10 ఉల్లిపాయలు (onions) కావాలి అనుకున్నాను, కానీ 1 kg మార్చండి. Also add 1 packet టమోటో సాస్ (tomato sauce). Did I mention salt? Need 1 kg salt కూడా.","{""items"":[{""name"":""ఉల్లిపాయలు (onions)"",""quantity"":1,""unit"":""kg""},{""name"":""టమోటో సాస్ (tomato sauce)"",""quantity"":1,""unit"":""packet""},{""name"":""ఉప్పు (salt)"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[]}"
+"Order: 2 kg rice, 1 kg onions. Correction: Make rice 5 kg. Add 1 liter పాలు (milk). Wait, do you have ఆవు పాలు (cow milk) or బర్రె పాలు (buffalo milk)? I need cow milk.","{""items"":[{""name"":""Rice (బియ్యం)"",""quantity"":5,""unit"":""kg""},{""name"":""Onions (ఉల్లిపాయలు)"",""quantity"":1,""unit"":""kg""},{""name"":""ఆవు పాలు (Cow Milk)"",""quantity"":1,""unit"":""liter""}],""clarification_questions"":[]}"
+"Customer: ""Hello, please add 500g tamarind and some curry leaves.""
+Customer: ""Curry leaves 1 bunch చాలు. Also, cancel tamarind, mistake అయింది.""","{
+  ""items"": [
+    {
+      ""name"": ""curry leaves"",
+      ""quantity"": 1,
+      ""unit"": ""bunch""
+    }
+  ],
+  ""clarification_questions"": []
+}"
+"నాకు 5 కిలోల బసమతి బియ్యం (Basmati rice) కావాలి, కానీ wait... అది 3 కిలోలే చాలు. మరొకటి, పచ్చి మిర్చి (green chilies) కూడా add చేయండి. System response please.","{""items"":[{""name"":""Basmati rice"",""quantity"":3,""unit"":""kg""}],""clarification_questions"":[""Green chilies entha quantity kavali? (kilos lo leda pack lo teliyinchandi)""]}"
+"Hi, I need to update my grocery order. First, please add 2 kg of Basmati rice (బియ్యం). Actually, wait, make that 3 kg instead. Also add 1 kg of onions (ఉల్లిపాయ). Oh, and I need some cardamom pods too, but I'm not sure how many... maybe 50 grams? Wait, no, cancel the cardamom for now, I'll add it later. Just keep the rice and onions. How many onions did I say? Did I specify the count or just weight?","{""items"":[{""name"":""Basmati rice"",""quantity"":3,""unit"":""kg""},{""name"":""onions"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[]}"
+I want 2 packets చిప్స్ (chips). Change to 1 packet large size. Add 1 bottle కోకా కోలా (Coca Cola). And 1 kg నారంజ పండ్లు (oranges). Are the oranges sweet or sour?,"{""items"":[{""name"":""చిప్స్ (chips) - large size"",""quantity"":1,""unit"":""packet""},{""name"":""కోకా కోలా (Coca Cola)"",""quantity"":1,""unit"":""bottle""},{""name"":""నారంజ పండ్లు (oranges)"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[]}"
+"Customer: ""నాకు 1kg garlic and 1kg ginger కావాలి.""
+Customer: ""Wait, ginger 1kg ఎక్కువైంది, 250g చేయండి. And add 1 packet of baking powder.""","{
+  ""items"": [
+    {
+      ""name"": ""garlic"",
+      ""quantity"": 1,
+      ""unit"": ""kg""
+    },
+    {
+      ""name"": ""ginger"",
+      ""quantity"": 250,
+      ""unit"": ""g""
+    },
+    {
+      ""name"": ""baking powder"",
+      ""quantity"": 1,
+      ""unit"": ""packet""
+    }
+  ],
+  ""clarification_questions"": []
+}"
+"Customer: ""I need 1kg of cornflour and 1kg of baking powder.""
+Customer: ""Baking powder cancel చేయండి. Cornflour quantity 500g కి మార్చండి.""","{
+  ""items"": [
+    {
+      ""name"": ""cornflour"",
+      ""quantity"": 500,
+      ""unit"": ""g""
+    }
+  ],
+  ""clarification_questions"": []
+}"
+Need 1 kg క్యారెట్ (carrots). Change to 500g. Add 1 kg బీన్స్ (beans). French beans or broad beans? French beans. And 100g నల్ల మిరియాలు (black pepper).,"{
+  ""items"": [
+    {
+      ""name"": ""క్యారెట్ (carrots)"",
+      ""quantity"": 500,
+      ""unit"": ""g""
+    },
+    {
+      ""name"": ""French beans"",
+      ""quantity"": 1,
+      ""unit"": ""kg""
+    },
+    {
+      ""name"": ""నల్ల మిరియాలు (black pepper)"",
+      ""quantity"": 100,
+      ""unit"": ""g""
+    }
+  ],
+  ""clarification_questions"": []
+}"
+"Okay, let's finalize the grocery list for tonight's dinner. I need 2 kilos of Basmati rice and some fresh coriander. Wait, actually make that 3 kilos of rice. Oh, and add onions too. How many? Uhh, let's say 1 kg for now. Also, I need turmeric powder.","{""items"":[{""name"":""basmati rice"",""quantity"":3,""unit"":""kg""},{""name"":""onion"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[""How much fresh coriander should I pack, and in what unit?"",""How much turmeric powder should I pack, and in what unit?""]}"
+"Hi, need 1 kg fish curry cut. Cancel. Add 1 kg prawns (medium size). Head on or off? Head off. And 1 packet fish masala. Brand?","{""items"":[{""name"":""prawns (medium size, head off)"",""quantity"":1,""unit"":""kg""},{""name"":""fish masala"",""quantity"":1,""unit"":""packet""}],""clarification_questions"":[]}"
+"Customer: ""నాకు 2kg of mangoes and 1kg of grapes కావాలి.""
+Customer: ""Mangoes cancel చేయండి, season లేదు. Add 2kg of oranges instead.""","{""items"":[{""name"":""grapes"",""quantity"":1,""unit"":""kg""},{""name"":""oranges"",""quantity"":2,""unit"":""kg""}],""clarification_questions"":[]}"
+Order: 1 kg గుడ్లు (eggs). Make it 2 dozen. Add 1 kg bread. Brown bread please. And 1 liter soy milk. Unsweetened soy milk. Do you have it?,"{""items"":[{""name"":""గుడ్లు (Eggs)"",""quantity"":2,""unit"":""dozen""},{""name"":""Brown Bread"",""quantity"":1,""unit"":""kg""},{""name"":""Unsweetened Soy Milk"",""quantity"":1,""unit"":""liter""}],""clarification_questions"":[]}"
+"Customer: ""నాకు 1kg of urad dal and 1kg of moong dal కావాలి.""
+Customer: ""Moong dal cancel చేయండి. Urad dal quantity 2kg చేయండి.""","{""items"":[{""name"":""urad dal"",""quantity"":2,""unit"":""kg""}],""clarification_questions"":[]}"
+"I want to order 1 kg క్యారెట్ (carrots) and 1 kg దోసకాయ (cucumber). Actually, remove the cucumber. Add 500g ఆలూ (potatoes) instead. Also need 1 bottle vinegar. What size vinegar bottles do you have?","{""items"":[{""name"":""క్యారెట్ (carrots)"",""quantity"":1,""unit"":""kg""},{""name"":""ఆలూ (potatoes)"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[""What size bottle of vinegar should I pack?""]}"
+Order correction: 1 kg చికెన్ 65 మసాలా (chicken 65 masala). Add 1 kg chicken wings. Marinated or raw? Raw. And 1 bottle ginger garlic paste.,"{""items"":[{""name"":""Chicken 65 Masala"",""quantity"":1,""unit"":""kg""},{""name"":""Chicken Wings (Raw)"",""quantity"":1,""unit"":""kg""},{""name"":""Ginger Garlic Paste"",""quantity"":1,""unit"":""bottle""}],""clarification_questions"":[]}"
+"Hi, I need to update my grocery order. Initially I asked for 2 kg of Basmati rice, but actually make it 3 kg please. Also add 1 kg of onions (ullipayalu). Oh wait, cancel the turmeric I added earlier. And one more thing, I need some coriander leaves but I'm not sure how many bundles... maybe 2? Please confirm the final list.","{""items"":[{""name"":""Basmati rice"",""quantity"":3,""unit"":""kg""},{""name"":""onions"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[""Should I pack two bundles of coriander leaves?""]}"
+"Hi, add 1 kg సోయా చంక్స్ (soya chunks). Cancel the సోయా. Add 1 kg పనీర్ (paneer) instead. And 1 packet pav bhaji masala. How much masala in one packet?","{""items"":[{""name"":""Paneer"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[""What size packet of pav bhaji masala should I pack?""]}"
+Need 1 liter కూరగాయల నూనె (vegetable oil). Change to 2 liters. Add 1 kg పచ్చి మిర్చి (green chilies). How spicy are they? Very spicy please. And 100g జీలకర్ర (cumin).,"{""items"":[{""name"":""కూరగాయల నూనె (vegetable oil)"",""quantity"":2,""unit"":""liters""},{""name"":""Very spicy పచ్చి మిరప (green chilies)"",""quantity"":1,""unit"":""kg""},{""name"":""జీలకర్ర (cumin)"",""quantity"":100,""unit"":""g""}],""clarification_questions"":[]}"
+"Order: 2 kg rice. Correction: 1 kg basmati, 1 kg sona masoori. Add 1 kg పప్పు (dal). Mix dal or single? Single toor dal. And 1 jar pickles. Mixed pickle.","{""items"":[{""name"":""Basmati Rice"",""quantity"":1,""unit"":""kg""},{""name"":""Sona Masoori Rice"",""quantity"":1,""unit"":""kg""},{""name"":""Toor Dal"",""quantity"":1,""unit"":""kg""},{""name"":""Mixed Pickle"",""quantity"":1,""unit"":""jar""}],""clarification_questions"":[]}"
+"Customer: ""Hi, I want 2 liters of sunflower oil and 1kg of sugar.""
+Customer: ""Oil 5 liters చేయండి, sugar వద్దు cancel it. Add 2kg wheat flour.""","{""items"":[{""name"":""sunflower oil"",""quantity"":5,""unit"":""liters""},{""name"":""wheat flour"",""quantity"":2,""unit"":""kg""}],""clarification_questions"":[]}"
+"Customer: ""నాకు 2 liters of olive oil and 1kg of honey కావాలి.""
+Customer: ""Honey quantity 500g కి మార్చండి. Add some cinnamon powder.""","{""items"":[{""name"":""olive oil"",""quantity"":2,""unit"":""liters""},{""name"":""honey"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[""Cinnamon powder quantity మరియు unit specify చేయండి.""]}"
+"Customer: ""Please add 1kg of wheat flour and 1kg of cornflour.""
+Customer: ""Cornflour cancel చేయండి. Wheat flour quantity 2kg చేయండి.""","{
+  ""items"": [
+    {
+      ""name"": ""wheat flour"",
+      ""quantity"": 2,
+      ""unit"": ""kg""
+    }
+  ],
+  ""clarification_questions"": []
+}"
+"Order correction: 5 kg బియ్యం (rice) అనుకున్నాను, make it 10 kg. Add 5 kg పప్పు (dal). Which dal? Toor dal. And 1 liter నూనె (oil). Groundnut oil please.","{""items"":[{""name"":""బియ్యం (Rice)"",""quantity"":10,""unit"":""kg""},{""name"":""తూర్ పప్పు (Toor Dal)"",""quantity"":5,""unit"":""kg""},{""name"":""వేరుశెనగ నూనె (Groundnut Oil)"",""quantity"":1,""unit"":""liter""}],""clarification_questions"":[]}"
+Cancel the 1 kg cauliflower. Add 1 kg broccoli. And 1 jar cheese spread. Spicy or plain? Plain cheese spread. And 1 packet crackers.,"{""items"":[{""name"":""broccoli"",""quantity"":1,""unit"":""kg""},{""name"":""plain cheese spread"",""quantity"":1,""unit"":""jar""},{""name"":""crackers"",""quantity"":1,""unit"":""packet""}],""clarification_questions"":[]}"
+"Customer: ""I want 2 liters of milk and 1kg of curd.""
+Customer: ""Curd quantity 500g కి మార్చండి. Add some paneer.""","{""items"":[{""name"":""milk"",""quantity"":2,""unit"":""liters""},{""name"":""curd"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[""Paneer ఎంత quantity కావాలి మరియు unit కూడా specify చేయండి.""]}"
+"Customer: ""నాకు 2 liters sunflower oil మరియు 500g sugar కావాలి. Please add some curd also.""
+Customer: ""Curd 1kg and sugar 1kg ki increase cheyandi. I think I forgot to add salt, salt kuda add cheyandi.""
+Customer: ""Salt 1 packet chalu. But wait, oil vaddu, cancel that. Instead, add 1kg Ghee.""","{""items"":[{""name"":""sugar"",""quantity"":1,""unit"":""kg""},{""name"":""curd"",""quantity"":1,""unit"":""kg""},{""name"":""salt"",""quantity"":1,""unit"":""packet""},{""name"":""ghee"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[]}"
+"Customer: ""నమస్కారం, నాకు 1kg moong dal and 1kg urad dal కావాలి.""
+Customer: ""Urad dal quantity 500g కి మార్చండి. And add some mustard seeds.""","{""items"":[{""name"":""moong dal"",""quantity"":1,""unit"":""kg""},{""name"":""urad dal"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[""Mustard seeds ఎంత quantity కావాలి?""]}"
+Need 12 bananas (అరటిపండ్లు). Make it 18. Also add 1 watermelon (పుచ్చకాయ). Is the watermelon cut or whole? I need it whole. And 1 kg grapes (ద్రాక్ష) please.,"{""items"":[{""name"":""Bananas (అరటిపండ్లు)"",""quantity"":18,""unit"":""pieces""},{""name"":""Watermelon (పుచ్చకాయ)"",""quantity"":1,""unit"":""whole""},{""name"":""Grapes (ద్రాక్ష)"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[]}"
+"మొదట 1 డజన్ గుడ్లు (eggs) అన్నాను, కానీ అవసరం లేదు, cancel చేయండి. Instead, 500g పనీర్ (paneer) add చేయండి. Wait, what brand of milk is available? Need 2 liters milk too.","{""items"":[{""name"":""పనీర్ (paneer)"",""quantity"":500,""unit"":""g""},{""name"":""పాలు (milk)"",""quantity"":2,""unit"":""liters""}],""clarification_questions"":[]}"
+"Customer: ""Please add 2 liters of milk and 1 packet of cream.""
+Customer: ""Cream quantity 2 packets చేయండి. Add some butter.""","{""items"":[{""name"":""milk"",""quantity"":2,""unit"":""liters""},{""name"":""cream"",""quantity"":2,""unit"":""packet""}],""clarification_questions"":[""Butter quantity మరియు unit specify చేయండి.""]}"
+"నాకు 3 ప్యాకెట్స్ మైదా పిండి (maida flour) కావాలి. Wait, no, make it 2 packets of గోధుమ పిండి (wheat flour). And please add 1 kg బెల్లం (jaggery). Is the jaggery soft or hard?","{""items"":[{""name"":""గోధుమ పిండి (wheat flour)"",""quantity"":2,""unit"":""packets""},{""name"":""బెల్లం (jaggery)"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[]}"
+నాకు 1 kg కీర దోసకాయ (cucumber) కావాలి. Make it 2 kg. Add 1 bunch curry leaves (కరివేపాకు). Do you have fresh curry leaves? Yes. And 50g ఆవాలు (mustard seeds).,"{""items"":[{""name"":""కీర దోసకాయ (cucumber)"",""quantity"":2,""unit"":""kg""},{""name"":""తాజా కరివేపాకు (fresh curry leaves)"",""quantity"":1,""unit"":""bunch""},{""name"":""ఆవాలు (mustard seeds)"",""quantity"":50,""unit"":""g""}],""clarification_questions"":[]}"
+"Customer: ""నాకు 2 liters of sunflower oil and 1kg of sugar కావాలి.""
+Customer: ""Sugar quantity 500g కి మార్చండి. Add some honey.""","{""items"":[{""name"":""sunflower oil"",""quantity"":2,""unit"":""liters""},{""name"":""sugar"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[""Honey quantity మరియు unit ఏమిటి? దయచేసి specify చేయండి.""]}"
+"Hi, I need to update my grocery order. First, I wanted 2 kg of Basmati rice, but please change that to 3 kg. Also add 1 kg of onions. Wait, actually remove the onions completely, I have some at home. Instead, add 500g of Toor dal. Oh, and how many lemons did I ask for? I forgot. Make it 6 lemons. So final list: 3kg rice, 500g toor dal, 6 lemons. Confirm this?","{""items"": [{""name"": ""basmati rice"", ""quantity"": 3, ""unit"": ""kg""}, {""name"": ""toor dal"", ""quantity"": 0.5, ""unit"": ""kg""}, {""name"": ""lemon"", ""quantity"": 6, ""unit"": ""pieces""}], ""clarification_questions"": []}"
+"Customer: ""I need 3kg apples, 2kg oranges and 1kg grapes.""
+Customer: ""Grapes cancel చేయండి. Oranges ని 1kg కి reduce చేయండి. Add 500g bananas.""","{""items"":[{""name"":""apples"",""quantity"":3,""unit"":""kg""},{""name"":""oranges"",""quantity"":1,""unit"":""kg""},{""name"":""bananas"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[]}"
+నాకు 1 kg చాకొలెట్ (chocolate) కావాలి. Dark or milk? Milk chocolate. Add 1 kg biscuits. Which biscuits? Parle-G. And 1 jar nutella.,"{""items"":[{""name"":""Milk Chocolate"",""quantity"":1,""unit"":""kg""},{""name"":""Parle-G Biscuits"",""quantity"":1,""unit"":""kg""},{""name"":""Nutella"",""quantity"":1,""unit"":""jar""}],""clarification_questions"":[]}"
+"Customer: ""I need 1kg of green chilies and 1kg of red chilies.""
+Customer: ""Red chilies cancel చేయండి. Green chilies quantity 500g కి మార్చండి.""","{
+  ""items"": [
+    {
+      ""name"": ""green chilies"",
+      ""quantity"": 500,
+      ""unit"": ""g""
+    }
+  ],
+  ""clarification_questions"": []
+}"
+నాకు 1 kg మటన్ కీమా (mutton keema) కావాలి. Make it chicken keema. Add 1 kg pav (bread rolls). Ladi pav or dinner rolls? Ladi pav. And 1 kg onions.,"{""items"":[{""name"":""Chicken Keema"",""quantity"":1,""unit"":""kg""},{""name"":""Ladi Pav"",""quantity"":1,""unit"":""kg""},{""name"":""Onions"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[]}"
+"Hi, naku 2 kg Basmati rice mariyu 1 kg onions kavali. Wait, onions cancel cheyandi, badaluga 500g tomatoes add cheyandi. Actually, rice quantity ni 3 kg ki increase cheyandi. Order confirm cheyyara?","{""items"":[{""name"":""Basmati rice"",""quantity"":3,""unit"":""kg""},{""name"":""tomatoes"",""quantity"":0.5,""unit"":""kg""}],""clarification_questions"":[]}"
+Cancel the 1 kg చికెన్ (chicken) I ordered. Replace with 1 kg మటన్ (mutton). Also add 1 packet బిర్యానీ మసాలా (biryani masala). Which brand masala is best?,"{""items"":[{""name"":""మటన్ (mutton)"",""quantity"":1,""unit"":""kg""},{""name"":""బిర్యానీ మసాలా (biryani masala)"",""quantity"":1,""unit"":""packet""}],""clarification_questions"":[]}"
+"Customer: ""I need 1kg of basmati rice and 2kg of ponni rice.""
+Customer: ""Ponni rice వద్దు, cancel it. Add 1kg of brown rice.""","{
+  ""items"": [
+    {
+      ""name"": ""basmati rice"",
+      ""quantity"": 1,
+      ""unit"": ""kg""
+    },
+    {
+      ""name"": ""brown rice"",
+      ""quantity"": 1,
+      ""unit"": ""kg""
+    }
+  ],
+  ""clarification_questions"": []
+}"
+"Customer: ""నాకు 1kg of moong dal and 1kg of toor dal కావాలి.""
+Customer: ""Toor dal cancel చేయండి. Moong dal quantity 2kg చేయండి.""","{
+  ""items"": [
+    {
+      ""name"": ""moong dal"",
+      ""quantity"": 2,
+      ""unit"": ""kg""
+    }
+  ],
+  ""clarification_questions"": []
+}"
+"Naku 2 kilos Basmati rice kavali, mariyu oka packet Tur dal. Wait, Tur dal vaddu le, daniki badulu 1 kg Moong dal istara? And please add 500g onions kooda.","{
+  ""items"": [
+    {
+      ""name"": ""Basmati rice"",
+      ""quantity"": 2,
+      ""unit"": ""kg""
+    },
+    {
+      ""name"": ""Moong dal"",
+      ""quantity"": 1,
+      ""unit"": ""kg""
+    },
+    {
+      ""name"": ""onions"",
+      ""quantity"": 500,
+      ""unit"": ""g""
+    }
+  ],
+  ""clarification_questions"": []
+}"
+నాకు 12 eggs కావాలి. Make it 30 eggs. Add 1 kg bread. Sliced or unsliced? Sliced white bread. And 1 liter milk. Toned milk please.,"{""items"":[{""name"":""eggs"",""quantity"":30,""unit"":""count""},{""name"":""sliced white bread"",""quantity"":1,""unit"":""kg""},{""name"":""toned milk"",""quantity"":1,""unit"":""liter""}],""clarification_questions"":[]}"
+"Customer: ""Please add 2kg of bananas and 1kg of grapes.""
+Customer: ""Grapes quantity 500g కి మార్చండి. Add some melons.""","{""items"":[{""name"":""bananas"",""quantity"":2,""unit"":""kg""},{""name"":""grapes"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[""Melons quantity మరియు unit clear గా specify చేయండి.""]}"
+"Customer: ""నాకు 2 liters of milk and 1 pack of butter కావాలి.""
+Customer: ""Milk 1 liter కి మార్చండి. Add 250g of cheese.""","{""items"":[{""name"":""milk"",""quantity"":1,""unit"":""liters""},{""name"":""butter"",""quantity"":1,""unit"":""pack""},{""name"":""cheese"",""quantity"":250,""unit"":""g""}],""clarification_questions"":[]}"
+"Customer: ""Please add 2kg of apples and 1kg of pears.""
+Customer: ""Pears quantity 500g కి మార్చండి. Add some plums.""","{""items"":[{""name"":""apples"",""quantity"":2,""unit"":""kg""},{""name"":""pears"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[""Plums ఎంత quantity కావాలి మరియు unit ఏమిటి?""]}"
+"Hi, I need to place a bulk order for my restaurant. Please add 50 kg Basmati rice and 10 kg raw ginger (allam). Wait, actually make that 60 kg rice. Oh, and remove the ginger for now, I'll order it later. Instead, add 5 packets of Turmeric powder (pasupu). How many grams in each packet? I didn't specify.","{""items"":[{""name"":""Basmati rice"",""quantity"":60,""unit"":""kg""}],""clarification_questions"":[""How many grams should each of the five turmeric powder packets contain?""]}"
+"Customer: ""I want 2kg of cauliflower and 1kg of cabbage.""
+Customer: ""Cabbage quantity 500g కి మార్చండి. Add 1kg of beans.""","{
+  ""items"": [
+    {
+      ""name"": ""cauliflower"",
+      ""quantity"": 2,
+      ""unit"": ""kg""
+    },
+    {
+      ""name"": ""cabbage"",
+      ""quantity"": 500,
+      ""unit"": ""g""
+    },
+    {
+      ""name"": ""beans"",
+      ""quantity"": 1,
+      ""unit"": ""kg""
+    }
+  ],
+  ""clarification_questions"": []
+}"
+"Customer: ""I need 1kg of potatoes and 1kg of carrots.""
+Customer: ""Carrots cancel చేయండి. Potatoes quantity 2kg చేయండి.""","{""items"":[{""name"":""potatoes"",""quantity"":2,""unit"":""kg""}],""clarification_questions"":[]}"
+"Update: 1 kg బీన్స్ (beans) add చేయండి. No, wait, cancel beans. Add 1 kg గుమ్మడికాయ (pumpkin). And 500g వంకాయ (brinjal). How many brinjals in 500g approx?","{""items"":[{""name"":""గుమ్మడికాయ (pumpkin)"",""quantity"":1,""unit"":""kg""},{""name"":""వంకాయ (brinjal)"",""quantity"":500,""unit"":""g""}],""clarification_questions"":[]}"
+"Customer: ""నాకు 1kg of red rice and 1kg of white rice కావాలి.""
+Customer: ""White rice cancel చేయండి. Red rice quantity 2kg చేయండి.""","{""items"":[{""name"":""red rice"",""quantity"":2,""unit"":""kg""}],""clarification_questions"":[]}"
+"Hi, I need to place an order. Naku 2 kg Basmati rice kavali. Wait, actually make it 3 kg. And add 1 kg onions too. Oh, one more thing - cancel the rice completely, I already have some at home. Just send the onions. Marini, do we have fresh coriander? Dhaani leaves kavali ante.","{""items"":[{""name"":""onion"",""quantity"":1,""unit"":""kg""}],""clarification_questions"":[""Coriander quantity entha kavali? (How much coriander do you need?)"",""Do you want coriander in bunches or by weight (grams)?""]}"
+"Hi, naaku order confirm cheyali. First, 2 kg Basmati rice add cheyandi. Wait, correction... 2 kg kakunda 3 kg avvali. And 500g Toor dal kuda pettandi. Oh, sorry, Masoor dal anukuntunna, Toor dal vaddu. So, 3 kg Basmati rice and 500g Masoor dal. Inka okati, 1 kg Ullipayalu (onions) add cheyandi. Wait, Ullipayalu vaddu, cancel cheyandi aa item. Kani 1 dozen Tamata (tomatoes) avasaram. Final ga: 3 kg Basmati rice, 500g Masoor dal, and 1 dozen tomatoes. Confirm chestara? Emaina details missing unnaa?","{""items"":[{""name"":""Basmati rice"",""quantity"":3,""unit"":""kg""},{""name"":""Masoor dal"",""quantity"":500,""unit"":""g""},{""name"":""tomatoes"",""quantity"":1,""unit"":""dozen""}],""clarification_questions"":[]}"
+Order update: 1 kg బ్రెడ్ (bread) slices. Change to wheat bread. Add 1 kg బటర్ (butter). Salted or unsalted? Unsalted butter please. And 1 jar honey (తేనె).,"{""items"":[{""name"":""wheat bread slices"",""quantity"":1,""unit"":""kg""},{""name"":""unsalted butter"",""quantity"":1,""unit"":""kg""},{""name"":""honey"",""quantity"":1,""unit"":""jar""}],""clarification_questions"":[]}"
+"Can you change the quantity of బెండకాయ (okra) from 1 kg to half kg? And add 1 bunch కొత్తిమీర (coriander). Also, I forgot to ask for 250g వెల్లుల్లి (garlic). Please confirm total items.","{""items"":[{""name"":""బెండకాయ (Okra)"",""quantity"":0.5,""unit"":""kg""},{""name"":""కొత్తిమీర (Coriander)"",""quantity"":1,""unit"":""bunch""},{""name"":""వెల్లుల్లి (Garlic)"",""quantity"":250,""unit"":""g""}],""clarification_questions"":[]}"
+"Hi, I need to change my order. First, remove the onions completely; I don't need them anymore. Also, I previously asked for 1kg of tomatoes, but actually make it 2 kilos (2 kg). Oh, and one more thing – please add 500 grams of coriander leaves (kothimeera) as well. Wait, did I say 500g? Make it 250g only. Can you confirm the final list?","{""items"":[{""name"":""tomatoes"",""quantity"":2,""unit"":""kg""},{""name"":""coriander leaves"",""quantity"":250,""unit"":""g""}],""clarification_questions"":[]}"
+"Customer: ""Please add 1kg of wheat flour and 1kg of bajra flour.""
+Customer: ""Bajra flour cancel చేయండి. Wheat flour quantity 2kg చేయండి.""","{
+  ""items"": [
+    {
+      ""name"": ""wheat flour"",
+      ""quantity"": 2,
+      ""unit"": ""kg""
+    }
+  ],
+  ""clarification_questions"": []
+}"
+"Hi, I need to place an order. Naku 2 kilos Basmati rice kavali. But wait, change cheyyandi, make it 3 kilos. And add 1 kg onions kooda. Oh, actually cancel the onions for now, I don't need them. Just the rice. But one more thing, can you also add half a kilo of toor dal?","{""items"":[{""name"":""Basmati rice"",""quantity"":3,""unit"":""kg""},{""name"":""toor dal"",""quantity"":0.5,""unit"":""kg""}],""clarification_questions"":[]}"
