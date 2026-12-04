@@ -1,0 +1,58 @@
+# Kirana Order Reconciler
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/durgaprasad-mr/voice-to-cart-multilingual?quickstart=1)
+
+Reconcile Telugu–English grocery orders into structured carts. The parser applies changes and cancellations and asks clarifying questions when the customer leaves details unresolved. Built for the Scaler × Wispr Flow **India Runs on Voice** hackathon.
+
+## Try the app
+
+Open the Codespaces badge, sign in to GitHub, and create a codespace. The app starts on port 8501. If the browser tab does not open automatically, use **Ports → 8501 → Open in Browser**. You can browse reviewed transcripts and expected carts without credentials.
+
+For a new order, open **Parse an order**. Focus the transcript field and dictate with the Wispr Flow app on your device, or type the order. Enter your Groq API key and select **Parse order**. Live parsing sends the transcript to Groq, and the app validates the response before displaying a downloadable cart. The default live model is `llama-3.3-70b-versatile`. Set `GROQ_MODEL` to override it. The public demo uses Groq for live parsing. The QLoRA adapter is trained and benchmarked separately.
+
+To run locally on Python 3.10 or later:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m streamlit run src/app.py
+```
+
+For Streamlit Community Cloud, choose this repository and branch `main` and set the main file to `src/app.py`. Reviewers can supply their own Groq keys at runtime. To supply a server key, configure `GROQ_API_KEY` as a Streamlit secret. See [Streamlit deployment](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
+
+## Validate the data
+
+```bash
+python src/prepare_data.py
+python -m eval.benchmark --check-gold
+```
+
+The original reviewed CSV has 117 synthetic transcripts and corresponding JSON carts. The preparation script validates both columns, rejects duplicate transcripts, and recreates a 100-example training split and a 17-example holdout using seed 42. Examples with identical reference carts or at least 90% transcript similarity stay in the same split. GitHub Actions runs validation and checks the benchmark scorer on fixture outputs on pushes and pull requests targeting `main`.
+
+## Train and benchmark
+
+Use a CUDA-enabled NVIDIA machine for QLoRA training. Use the same prepared splits and base model for training and evaluation.
+
+```bash
+python -m pip install -r train/requirements.txt
+python src/prepare_data.py
+python -m train.finetune_lora
+python -m eval.benchmark --adapter models/kirana-qlora --output temp/benchmark.json
+```
+
+The adapter fine-tunes Qwen2.5-0.5B-Instruct with 4-bit NF4 weights and computes loss on the assistant response. The benchmark runs the base model and adapter with the same prompts and greedy decoding. It reports schema validity, item precision, recall and F1, exact cart and item match, and whether clarification was needed. Item scoring ignores order and normalizes common unit spellings and mass or volume conversions. Exact cart match also requires matching question text after case and whitespace normalization.
+
+To benchmark on GitHub Actions, publish the trained adapter to a public Hugging Face model repository. Open **Actions → Validate Dataset & Schema → Run workflow** and enter its `owner/repo` ID. The workflow uploads the two-model benchmark as an artifact. Its default model must match the adapter’s base model. The validation set is small and synthetic, so results measure performance on these examples.
+
+## Project files
+
+| Path | Purpose |
+| --- | --- |
+| `data/raw_synthetic.csv` | Reviewed Telugu–English order examples |
+| `src/schema.py` | Pydantic cart schema and shared parser instructions |
+| `src/prepare_data.py` | Dataset validation and deterministic JSONL generation |
+| `src/app.py` | Streamlit demo for reviewed examples and live parsing |
+| `train/finetune_lora.py` | CUDA QLoRA training |
+| `eval/benchmark.py` | Held-out base versus adapter evaluation |
+| `.github/workflows/ci.yml` | Automatic validation and optional model benchmark |
