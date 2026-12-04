@@ -2,7 +2,9 @@
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/durgaprasad-mr/voice-to-cart?quickstart=1)
 
-Reconcile Telugu–English grocery orders into structured carts. The parser applies changes and cancellations and asks clarifying questions when the customer leaves details unresolved. Built for the Scaler × Wispr Flow **India Runs on Voice** hackathon.
+Reconcile Telugu–English grocery orders into structured carts. The parser applies changes and cancellations and asks clarifying questions when the customer leaves details unresolved.
+
+> **Built for the Scaler × Wispr Flow India Runs on Voice hackathon.**
 
 ## Try the app
 
