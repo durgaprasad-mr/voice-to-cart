@@ -21,7 +21,13 @@ python -m pip install -r requirements.txt
 python -m streamlit run src/app.py
 ```
 
-For Streamlit Community Cloud, choose this repository and branch `main` and set the main file to `src/app.py`. Reviewers can supply their own Groq keys at runtime. To supply a server key, configure `GROQ_API_KEY` as a Streamlit secret. See [Streamlit deployment](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
+## Deploy on Streamlit Community Cloud
+
+1. In your Streamlit workspace, choose **Create app → Yup, I have an app**. [Open Streamlit Community Cloud](https://share.streamlit.io/)
+2. Choose **Paste GitHub URL** and paste the app file link. To enter the fields manually, use repository `durgaprasad-mr/voice-to-cart`, branch `main`, and main file path `src/app.py`. [GitHub app file](https://github.com/durgaprasad-mr/voice-to-cart/blob/main/src/app.py)
+3. Select **Deploy**. When the app opens, copy its `streamlit.app` URL to share it with reviewers.
+
+Reviewed examples work without a key. For live parsing, viewers can enter their own Groq key, or you can set `GROQ_API_KEY` under **Advanced settings → Secrets**. [Streamlit deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
 
 ## Validate the data
 
