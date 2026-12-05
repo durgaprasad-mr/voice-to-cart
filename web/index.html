@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Follow a Telugu–English kirana order through corrections, cancellations, and clarification.">
+  <meta name="theme-color" content="#edf2e9">
+  <title>Kirana Order Desk</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="workspace">
+    <header class="topbar">
+      <a class="brand" href="#orders" aria-label="Kirana Order Desk home"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Kirana<span class="brand-sub">Order Desk</span></span></a>
+      <nav aria-label="Workspace">
+        <a href="#orders" data-view="orders" aria-current="page">Order desk</a>
+        <a href="#live" data-view="live">Live parsing</a>
+        <a href="#evidence" data-view="evidence">Evidence</a>
+      </nav>
+      <a class="source-link" href="https://github.com/durgaprasad-mr/voice-to-cart">GitHub</a>
+    </header>
+    <main>
+      <section id="orders" class="view">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">TELUGU &amp; ENGLISH</p>
+            <h1>Kirana Order Desk</h1>
+            <p>Follow a spoken order as quantities change, items get cancelled, and questions come up.</p>
+          </div>
+          <div class="hero-metrics" id="metrics" aria-label="Order summary"></div>
+        </div>
+        <div class="scenario-bar">
+          <h2>Practice orders</h2>
+          <div class="scenario-list" id="scenarios" aria-label="Practice orders"></div>
+        </div>
+        <div class="desk">
+          <div class="work">
+            <article class="panel transcript-panel">
+              <div class="panel-header"><div><p class="panel-label">REVIEWED REPLAY</p><h2 id="scenario-title">Order transcript</h2></div><span class="step-indicator" id="step-label"></span></div>
+              <div id="transcript" class="transcript"></div>
+              <div class="replay-controls">
+                <button class="button secondary" id="restart" type="button">Replay order</button>
+                <button class="button secondary back-step" id="previous" type="button">Previous</button>
+                <button class="button primary" id="next" type="button">Next message</button>
+              </div>
+            </article>
+            <article class="panel history-panel">
+              <div class="panel-header"><div><h2>Change log</h2><p>Every applied addition, revision, and cancellation.</p></div></div>
+              <div id="history" class="history"></div>
+            </article>
+          </div>
+          <aside id="order-result" class="result" aria-live="polite"></aside>
+        </div>
+      </section>
+      <section id="live" class="view" hidden>
+        <div class="hero compact"><div class="hero-copy"><p class="eyebrow">CUSTOM ORDER</p><h1>Live parsing</h1><p>Paste or dictate an order with Wispr Flow, then send it to GPT-OSS 20B for a structured cart.</p></div></div>
+        <div class="desk live-desk">
+          <form class="panel live-form" id="live-form">
+            <div class="panel-header"><div><h2>Your transcript</h2><p>Include the original order and any corrections.</p></div></div>
+            <label for="draft">Order transcript</label>
+            <textarea id="draft" maxlength="4000" rows="8" required placeholder="నాకు 2 kg rice కావాలి. Wait, make it 3 kg…"></textarea>
+            <details class="connection">
+              <summary>Groq connection</summary>
+              <label for="api-key">Groq API key</label>
+              <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Enter your Groq API key">
+              <p>Your key is sent for this request and is never saved by the app.</p>
+            </details>
+            <div class="form-actions"><button class="button secondary" id="load-draft" type="button">Use a practice order</button><button class="button primary" id="submit-live" type="submit">Reconcile order</button></div>
+            <p id="live-status" class="live-status" role="status"></p>
+          </form>
+          <aside id="live-result" class="result" aria-live="polite"><article class="panel empty-live"><h2>Confirmed cart</h2><p>Submit a transcript to review its items and outstanding questions.</p></article></aside>
+        </div>
+      </section>
+      <section id="evidence" class="view" hidden>
+        <div class="hero compact"><div class="hero-copy"><p class="eyebrow">SCALER × WISPR FLOW</p><h1>Project evidence</h1><p>Review the synthetic dataset, the holdout split, and the checks behind the demo.</p></div></div>
+        <div class="evidence-grid">
+          <article class="panel evidence-card"><p class="panel-label">REVIEWED DATA</p><strong>117</strong><h2>Synthetic transcripts</h2><p>Telugu–English orders paired with reference carts and questions.</p><a href="https://github.com/durgaprasad-mr/voice-to-cart/blob/main/data/raw_synthetic.csv">View dataset</a></article>
+          <article class="panel evidence-card"><p class="panel-label">EVALUATION SPLIT</p><strong>100 / 17</strong><h2>Training and holdout</h2><p>Near-duplicate transcripts and identical carts stay on the same side of the split.</p><a href="https://github.com/durgaprasad-mr/voice-to-cart/blob/main/src/prepare_data.py">View split code</a></article>
+          <article class="panel evidence-card"><p class="panel-label">GITHUB ACTIONS</p><strong>CI</strong><h2>Reproducible checks</h2><p>Every push validates the dataset, builds the splits, and tests benchmark scoring.</p><a href="https://github.com/durgaprasad-mr/voice-to-cart/actions">View validation runs</a></article>
+        </div>
+        <article class="panel methodology"><h2>How to read the demo</h2><p>Practice orders replay reviewed events, so you can inspect exactly what each message changes. Live parsing calls GPT-OSS 20B through Groq and checks the returned cart against the schema. The Qwen2.5 QLoRA training pipeline is a separate experiment.</p><div id="baseline"></div></article>
+      </section>
+    </main>
+    <footer><span>Kirana Order Desk</span><span>India Runs on Voice · Scaler × Wispr Flow</span></footer>
+  </div>
+</body>
+</html>

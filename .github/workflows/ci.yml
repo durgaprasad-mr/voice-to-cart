@@ -31,6 +31,12 @@ jobs:
         run: python src/prepare_data.py
       - name: Verify benchmark scoring on known outputs
         run: python -m eval.benchmark --check-gold
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Verify order replays and schema handling
+        run: node web/check.mjs
 
   benchmark-models:
     if: github.event_name == 'workflow_dispatch' && inputs.adapter != ''

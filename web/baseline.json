@@ -1,0 +1,16 @@
+{
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "decoding": "greedy",
+  "max_new_tokens": 256,
+  "base": {
+    "examples": 17,
+    "invalid_outputs": 13,
+    "schema_valid_rate": 0.23529411764705888,
+    "exact_items_rate": 0.0,
+    "exact_cart_rate": 0.0,
+    "clarification_needed_accuracy": 0.0,
+    "item_precision": 0.3,
+    "item_recall": 0.07692307692307693,
+    "item_f1": 0.12244897959183675
+  }
+}

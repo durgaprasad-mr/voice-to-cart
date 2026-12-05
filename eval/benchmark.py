@@ -105,6 +105,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--adapter", help="Local adapter directory or public Hugging Face adapter ID.")
+    mode.add_argument("--base-only", action="store_true", help="Measure the base checkpoint without an adapter.")
     mode.add_argument("--check-gold", action="store_true", help="Verify scoring with held-out labels and invalid JSON.")
     args = parser.parse_args()
 
@@ -127,23 +128,26 @@ def main() -> None:
         from peft import PeftConfig, PeftModel
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
-        adapter_config = PeftConfig.from_pretrained(args.adapter)
-        if adapter_config.base_model_name_or_path != args.base_model:
-            parser.error(f"Adapter expects base model {adapter_config.base_model_name_or_path!r}. Set --base-model to match.")
+        if args.adapter:
+            adapter_config = PeftConfig.from_pretrained(args.adapter)
+            if adapter_config.base_model_name_or_path != args.base_model:
+                parser.error(f"Adapter expects base model {adapter_config.base_model_name_or_path!r}. Set --base-model to match.")
         device = "cuda" if torch.cuda.is_available() else "cpu"
         if device == "cpu":
             torch.set_num_threads(min(torch.get_num_threads(), 4))
         tokenizer = AutoTokenizer.from_pretrained(args.base_model)
         base = AutoModelForCausalLM.from_pretrained(args.base_model).to(device)
         base_predictions = generate(base, tokenizer, conversations, args.max_new_tokens)
-        tuned = PeftModel.from_pretrained(base, args.adapter)
-        tuned_predictions = generate(tuned, tokenizer, conversations, args.max_new_tokens)
         report = {
             "base_model": args.base_model,
-            "adapter": args.adapter,
+            "decoding": "greedy",
+            "max_new_tokens": args.max_new_tokens,
             "base": score(reference, base_predictions),
-            "fine_tuned": score(reference, tuned_predictions),
         }
+        if args.adapter:
+            tuned = PeftModel.from_pretrained(base, args.adapter)
+            tuned_predictions = generate(tuned, tokenizer, conversations, args.max_new_tokens)
+            report.update(adapter=args.adapter, fine_tuned=score(reference, tuned_predictions))
 
     result = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:
