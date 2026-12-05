@@ -14,59 +14,56 @@
     <header class="topbar">
       <a class="brand" href="#orders" aria-label="Kirana Order Desk home"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Kirana<span class="brand-sub">Order Desk</span></span></a>
       <nav aria-label="Workspace">
-        <a href="#orders" data-view="orders" aria-current="page">Order desk</a>
-        <a href="#live" data-view="live">Live parsing</a>
+        <a href="#orders" data-view="orders" aria-current="page">Try a sample</a>
+        <a href="#live" data-view="live">Use my order</a>
         <a href="#evidence" data-view="evidence">Evidence</a>
       </nav>
       <a class="source-link" href="https://github.com/durgaprasad-mr/voice-to-cart">GitHub</a>
     </header>
     <main>
       <section id="orders" class="view">
-        <div class="hero">
+        <div class="hero sample-hero">
           <div class="hero-copy">
-            <p class="eyebrow">TELUGU &amp; ENGLISH</p>
-            <h1>Review a kirana order</h1>
-            <p>Advance one message at a time and watch the cart update.</p>
+            <p class="eyebrow">SAMPLE ORDER · NO API KEY NEEDED</p>
+            <h1>Watch the cart change</h1>
+            <p>Read the customer’s order, then tap <strong>Next message</strong> to see what changes.</p>
           </div>
           <div class="hero-metrics" id="metrics" aria-label="Order summary"></div>
         </div>
-        <div class="scenario-bar">
-          <h2>Practice orders</h2>
-          <div class="scenario-list" id="scenarios" aria-label="Practice orders"></div>
-        </div>
-        <div class="desk">
-          <div class="work">
-            <article class="panel transcript-panel">
-              <div class="panel-header"><h2 id="scenario-title">Order transcript</h2><span class="step-indicator" id="step-label" aria-live="polite"></span></div>
-              <div class="replay-controls">
-                <button class="button secondary" id="restart" type="button">Restart</button>
-                <button class="button secondary" id="previous" type="button">Previous</button>
-                <button class="button primary" id="next" type="button">Next message</button>
-              </div>
-              <div id="transcript" class="transcript"></div>
-            </article>
-            <article class="panel history-panel">
-              <div class="panel-header"><div><h2>Change log</h2><p>Every applied addition, revision, and cancellation.</p></div></div>
-              <div id="history" class="history"></div>
-            </article>
-          </div>
+        <div class="desk sample-desk">
+          <article class="panel transcript-panel">
+            <div class="panel-header"><h2 id="scenario-title">Order transcript</h2><span class="step-indicator" id="step-label" aria-live="polite"></span></div>
+            <div id="transcript" class="transcript"></div>
+            <div class="replay-controls">
+              <button class="button secondary" id="previous" type="button" hidden>Previous message</button>
+              <button class="button primary" id="next" type="button">Next message</button>
+            </div>
+          </article>
           <aside id="order-result" class="result" aria-live="polite"></aside>
+          <article class="panel history-panel">
+            <div class="panel-header"><h2>Change log</h2></div>
+            <div id="history" class="history"></div>
+          </article>
         </div>
+        <details class="panel scenario-picker" id="scenario-picker">
+          <summary>Try a different sample</summary>
+          <div class="scenario-list" id="scenarios" aria-label="Practice orders"></div>
+        </details>
       </section>
       <section id="live" class="view" hidden>
-        <div class="hero compact"><div class="hero-copy"><p class="eyebrow">CUSTOM ORDER</p><h1>Live parsing</h1><p>Paste or dictate an order with Wispr Flow, then send it to GPT-OSS 20B for a structured cart.</p></div></div>
+        <div class="hero compact"><div class="hero-copy"><h1>Use your own order</h1><p>Type, paste, or dictate with Wispr Flow. Parsing a new order requires a Groq API key. <a href="#orders">Try a sample without a key</a>.</p></div></div>
         <div class="desk live-desk">
           <form class="panel live-form" id="live-form">
             <div class="panel-header"><div><h2>Your transcript</h2><p>Include the original order and any corrections.</p></div></div>
-            <label for="draft">Order transcript</label>
+            <label for="draft">Customer’s order</label>
             <textarea id="draft" maxlength="4000" rows="8" required placeholder="నాకు 2 kg rice కావాలి. Wait, make it 3 kg…"></textarea>
             <details class="connection">
-              <summary>Groq connection</summary>
+              <summary>Enter a Groq API key</summary>
               <label for="api-key">Groq API key</label>
               <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Enter your Groq API key">
               <p>Your key is sent for this request and is never saved by the app.</p>
             </details>
-            <div class="form-actions"><button class="button secondary" id="load-draft" type="button">Use a practice order</button><button class="button primary" id="submit-live" type="submit">Reconcile order</button></div>
+            <div class="form-actions"><button class="button primary" id="submit-live" type="submit">Build cart</button></div>
             <p id="live-status" class="live-status" role="status"></p>
           </form>
           <aside id="live-result" class="result" aria-live="polite"><article class="panel empty-live"><h2>Confirmed cart</h2><p>Submit a transcript to review its items and outstanding questions.</p></article></aside>

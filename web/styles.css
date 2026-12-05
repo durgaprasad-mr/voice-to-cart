@@ -87,6 +87,7 @@ main { padding: 20px 24px 24px; }
   mask-image: linear-gradient(90deg, transparent, black);
 }
 .hero.compact { grid-template-columns: 1fr; margin-bottom: 20px; }
+.sample-hero { margin-bottom: 14px; }
 .hero-copy { max-width: 530px; }
 .eyebrow, .panel-label {
   color: #355a45;
@@ -100,8 +101,9 @@ main { padding: 20px 24px 24px; }
 .metric { min-width: 0; padding: 13px 10px 12px; border-radius: 13px; border: 1px solid #ffffffc9; background: #ffffffab; }
 .metric-value { display: block; font-size: clamp(1.45rem, 2.7vw, 2.2rem); font-weight: 800; line-height: 1.05; letter-spacing: -.06em; }
 .metric-label { display: block; margin-top: .32rem; font-size: .87rem; color: #405a4d; font-weight: 600; overflow-wrap: anywhere; }
-.scenario-bar { margin: 20px 0 14px; }
-.scenario-bar h2 { margin-bottom: 9px; font-size: 1rem; }
+.scenario-picker { margin-top: 14px; }
+.scenario-picker summary { cursor: pointer; font-weight: 700; }
+.scenario-picker[open] summary { margin-bottom: 10px; }
 .scenario-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .scenario { text-align: left; padding: 10px 12px; border: 1px solid var(--line); color: var(--ink); border-radius: 12px; background: var(--panel); line-height: 1.25; }
 .scenario:hover { border-color: #779f6d; }
@@ -110,7 +112,11 @@ main { padding: 20px 24px 24px; }
 .scenario strong { font-size: .95rem; }
 .scenario small { color: var(--muted); margin-top: 4px; font-size: .8rem; }
 .desk { display: grid; grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr); gap: 14px; align-items: start; }
-.work, .result { display: grid; gap: 14px; min-width: 0; }
+.sample-desk { grid-template-areas: "transcript cart" "history cart"; }
+.transcript-panel { grid-area: transcript; }
+.history-panel { grid-area: history; }
+#order-result { grid-area: cart; }
+.result { display: grid; gap: 14px; min-width: 0; }
 .panel { padding: 17px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); min-width: 0; }
 .panel-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
 .panel-header p:not(.panel-label) { color: var(--muted); margin-top: 4px; font-size: .92rem; }
@@ -122,8 +128,7 @@ main { padding: 20px 24px 24px; }
 .message .speaker { margin-bottom: 2px; font-size: .82rem; font-weight: 800; color: #41664e; }
 .message .quote { font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
 .replay-controls, .form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.replay-controls { margin-bottom: 12px; }
-.form-actions { margin-top: 12px; }
+.replay-controls, .form-actions { margin-top: 12px; }
 .replay-controls .primary, .form-actions .primary { margin-left: auto; }
 .button { display: inline-flex; justify-content: center; align-items: center; min-height: 41px; padding: 8px 12px; border-radius: 10px; border: 1px solid transparent; font-weight: 800; font-size: .91rem; line-height: 1.2; }
 .primary { background: var(--lime); color: #24341a; border-color: #c9e760; }
@@ -183,16 +188,14 @@ footer { display: flex; justify-content: space-between; gap: 8px; padding: 13px 
   .hero { gap: 9px; padding: 12px; border-radius: 14px; }
   .hero h1 { margin-block: .32rem; font-size: clamp(1.65rem, 7.4vw, 2.6rem); letter-spacing: -.055em; }
   .hero-copy > p:last-child { line-height: 1.35; }
-  .metric { padding: 7px 8px; }
-  .metric-label { line-height: 1.2; }
-  .scenario-bar { margin: 12px 0 10px; }
-  .scenario-bar h2 { margin-bottom: 6px; }
+  .sample-hero .hero-metrics { display: none; }
   .scenario-list { grid-template-columns: repeat(2,minmax(0, 1fr)); }
   .scenario { padding: 7px 9px; }
   .button { min-height: 44px; }
   .desk, .evidence-grid { grid-template-columns: 1fr; }
-  .desk:not(.live-desk) .work { display: contents; }
-  .history-panel { grid-row: 3; }
+  .sample-desk { grid-template-areas: "transcript" "cart" "history"; }
+  .sample-desk .message:not(.current) { display: none; }
+  .replay-controls .primary { flex: 1; }
   .panel { padding: 13px; }
   .event { grid-template-columns: auto minmax(0, 1fr); }
   .event-turn { display: none; }

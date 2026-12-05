@@ -10,13 +10,13 @@ Reconcile Telugu–English grocery orders into structured carts. The parser appl
 
 ## Try the app
 
-The public order desk replays four reviewed orders one customer message at a time. Watch quantities change, see cancelled items leave the cart, and export the confirmed cart as JSON. The replays work without credentials. [Live reviewer demo](https://kirana-order-desk.grassyroot1024.chatgpt.site/)
+Open the demo and tap **Next message** twice. In the first sample, sugar leaves the cart, rice changes to 3 kg, and the customer gets a question about coriander. You can download the final cart or pick another sample. Sample orders work without credentials. [Live reviewer demo](https://kirana-order-desk.grassyroot1024.chatgpt.site/)
 
 <img src="docs/images/kirana-order-desk-mobile.jpg" width="360" alt="Mobile screenshot of the Kirana Order Desk with order metrics and four practice orders">
 
 *Mobile screenshot from the first release.*
 
-For a new order, open **Live parsing** and paste or dictate a transcript with Wispr Flow. Live parsing uses a Groq API key and `openai/gpt-oss-20b` with strict JSON Schema output. The Qwen2.5 QLoRA pipeline is evaluated separately.
+For a new order, open **Use my order**, paste or dictate a transcript with Wispr Flow, add a Groq API key, and select **Build cart**. Live parsing uses `openai/gpt-oss-20b` with strict JSON Schema output. The Qwen2.5 QLoRA pipeline is evaluated separately.
 
 The Codespaces badge starts the Streamlit implementation on port 8501. In VS Code, open **Ports → 8501 → Open in Browser**. The Streamlit implementation also defaults to `openai/gpt-oss-20b`. Set `GROQ_MODEL` to override it.
 
