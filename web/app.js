@@ -10,7 +10,7 @@ function node(tag, className, text) {
 }
 
 let selected = scenarios[0];
-let step = selected.turns.length;
+let step = 1;
 
 function downloadCart(cart) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(cart, null, 2) + "\n"], { type: "application/json" }));
@@ -76,7 +76,7 @@ function renderScenarios() {
     button.append(node("strong", "", scenario.title), node("small", "", scenario.category));
     button.addEventListener("click", () => {
       selected = scenario;
-      step = scenario.turns.length;
+      step = 1;
       renderReplay();
     });
     group.append(button);
@@ -90,7 +90,8 @@ function renderReplay() {
   }
 
   byId("scenario-title").textContent = selected.title;
-  byId("step-label").textContent = step + " / " + selected.turns.length + " messages";
+  byId("step-label").textContent = "Message " + step + " of " + selected.turns.length;
+  byId("restart").disabled = step === 1;
   byId("previous").disabled = step <= 1;
   byId("next").disabled = step === selected.turns.length;
   byId("next").textContent = step === selected.turns.length ? "Order complete" : "Next message";
@@ -106,10 +107,9 @@ function renderReplay() {
     return metric;
   }));
 
-  byId("transcript").replaceChildren(...selected.turns.map((turn, index) => {
-    const state = index === step - 1 ? " current" : index >= step ? " pending" : "";
-    const entry = node("div", "message" + state);
-    entry.append(node("p", "speaker", "Customer · " + (index + 1)), node("p", "quote", index < step ? turn.text : "Next customer message"));
+  byId("transcript").replaceChildren(...selected.turns.slice(0, step).map((turn, index) => {
+    const entry = node("div", index === step - 1 ? "message current" : "message");
+    entry.append(node("p", "speaker", "Customer · " + (index + 1)), node("p", "quote", turn.text));
     return entry;
   }));
 
