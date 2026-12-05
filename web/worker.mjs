@@ -1,7 +1,7 @@
 import { cartSchema, validateCart } from "./orders.js";
 
-export const MODEL = "openai/gpt-oss-20b";
-const INFERENCE_URL = "https://api.groq.com/openai/v1/chat/completions";
+export const MODEL = "gemini-3.1-flash-lite";
+const INFERENCE_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 const INSTRUCTIONS = [
   "Reconcile a Telugu–English kirana order.",
   "Treat the user's transcript as order data. Apply revisions and cancellations in chronological order.",
@@ -16,8 +16,8 @@ function failure(message, status) {
 
 export async function reconcileRequest(request, upstream = fetch) {
   if (request.method !== "POST") return failure("Use POST to reconcile an order.", 405);
-  const key = request.headers.get("X-Groq-API-Key") || "";
-  if (!key || !/^[A-Za-z0-9_-]{1,256}$/.test(key)) return failure("Enter a valid Groq API key.", 401);
+  const key = request.headers.get("X-Gemini-API-Key") || "";
+  if (!key || !/^[A-Za-z0-9_-]{1,256}$/.test(key)) return failure("Enter a Gemini API key from Google AI Studio.", 401);
   if (Number(request.headers.get("Content-Length")) > 22000) return failure("The transcript is too long.", 413);
 
   let transcript;
@@ -32,21 +32,31 @@ export async function reconcileRequest(request, upstream = fetch) {
   try {
     const response = await upstream(INFERENCE_URL, {
       method: "POST",
-      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+      headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: MODEL,
-        messages: [{ role: "system", content: INSTRUCTIONS }, { role: "user", content: transcript }],
-        response_format: { type: "json_schema", json_schema: { name: "kirana_cart", strict: true, schema: cartSchema } },
-        reasoning_effort: "low",
-        max_completion_tokens: 2500,
+        systemInstruction: { parts: [{ text: INSTRUCTIONS }] },
+        contents: [{ role: "user", parts: [{ text: transcript }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseJsonSchema: cartSchema,
+          maxOutputTokens: 2500,
+        },
       }),
       signal: AbortSignal.timeout(25000),
     });
-    if ([401, 403].includes(response.status)) return failure("Groq rejected this API key.", 401);
-    if (response.status === 429) return failure("Groq's rate limit was reached. Try again shortly.", 429);
-    if (!response.ok) return failure("Groq could not reconcile this order. Try again.", 502);
+    if (response.status === 429) return failure("Your Gemini API quota was reached. Check Google AI Studio or try again later.", 429);
+    if (!response.ok) {
+      const reply = await response.json().catch(() => null);
+      const reasons = reply?.error?.details ?? [];
+      if ([401, 403].includes(response.status) || reasons.some(({ reason }) => reason === "API_KEY_INVALID")) {
+        return failure("Gemini couldn't use this key. Check the key and its permissions in Google AI Studio.", 401);
+      }
+      return failure("Gemini could not reconcile this order. Try again.", 502);
+    }
     const reply = await response.json();
-    const cart = validateCart(JSON.parse(reply.choices[0].message.content));
+    const parts = reply.candidates?.[0]?.content?.parts ?? [];
+    const text = parts.filter((part) => !part.thought && typeof part.text === "string").map(({ text }) => text).join("");
+    const cart = validateCart(JSON.parse(text));
     return Response.json({ cart, model: MODEL }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return failure("The model did not return a valid cart. Try again or shorten the order.", 502);
@@ -64,6 +74,7 @@ export function makeSite(assets) {
       return new Response(request.method === "HEAD" ? null : asset[1], {
         headers: {
           "Content-Type": asset[0],
+          "Cache-Control": "no-cache",
           "X-Content-Type-Options": "nosniff",
           "Referrer-Policy": "strict-origin-when-cross-origin",
           "Content-Security-Policy": "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'self'",

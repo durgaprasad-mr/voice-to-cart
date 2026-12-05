@@ -16,9 +16,9 @@ Open the demo and tap **Next message** twice. In the first sample, sugar leaves 
 
 *Mobile screenshot from the first release.*
 
-For a new order, open **Use my order**, paste or dictate a transcript with Wispr Flow, add a Groq API key, and select **Build cart**. Live parsing uses `openai/gpt-oss-20b` with strict JSON Schema output. The Qwen2.5 QLoRA pipeline is evaluated separately.
+For a new order, open **Use my order**, paste or dictate a transcript with Wispr Flow, enter a Gemini API key, and select **Build cart**. Live parsing uses `gemini-3.1-flash-lite` with JSON Schema output. The Qwen2.5 QLoRA pipeline is evaluated separately. [Get a Gemini API key in Google AI Studio](https://aistudio.google.com/apikey)
 
-The Codespaces badge starts the Streamlit implementation on port 8501. In VS Code, open **Ports → 8501 → Open in Browser**. The Streamlit implementation also defaults to `openai/gpt-oss-20b`. Set `GROQ_MODEL` to override it.
+The Codespaces badge starts the Streamlit implementation on port 8501. In VS Code, open **Ports → 8501 → Open in Browser**. Streamlit also defaults to `gemini-3.1-flash-lite`. Set `GEMINI_MODEL` to override it.
 
 To run locally on Python 3.10 or later:
 
@@ -37,7 +37,7 @@ python -m streamlit run src/app.py
 2. Choose **Paste GitHub URL** and paste the app file link. To enter the fields manually, use repository `durgaprasad-mr/voice-to-cart`, branch `main`, and main file path `src/app.py`. [GitHub app file](https://github.com/durgaprasad-mr/voice-to-cart/blob/main/src/app.py)
 3. Select **Deploy**. When the app opens, copy its `streamlit.app` URL to share it with reviewers.
 
-Reviewed examples work without a key. For live parsing, viewers can enter their own Groq key, or you can set `GROQ_API_KEY` under **Advanced settings → Secrets**. [Streamlit deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
+Reviewed examples work without a key. For live parsing, viewers can enter their own Gemini key, or you can set `GEMINI_API_KEY` under **Advanced settings → Secrets**. [Streamlit deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
 
 </details>
 
@@ -75,7 +75,7 @@ To benchmark on GitHub Actions, publish the trained adapter to a public Hugging 
 | `src/schema.py` | Pydantic cart schema and shared parser instructions |
 | `src/prepare_data.py` | Dataset validation and deterministic JSONL generation |
 | `src/app.py` | Streamlit demo for reviewed examples and live parsing |
-| `web/` | Public reviewer desk, order replay tests, and Groq endpoint |
+| `web/` | Public reviewer desk, order replay tests, and Gemini endpoint |
 | `train/finetune_lora.py` | CUDA QLoRA training |
 | `eval/benchmark.py` | Held-out base versus adapter evaluation |
 | `.github/workflows/ci.yml` | Automatic validation and optional model benchmark |

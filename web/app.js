@@ -162,7 +162,7 @@ byId("live-form").addEventListener("submit", async (event) => {
   if (!key) {
     keyField.closest("details").open = true;
     keyField.focus();
-    status.textContent = "Enter a Groq API key for live parsing. Practice orders are available without a key.";
+    status.textContent = "Enter a Gemini API key from Google AI Studio. Sample orders work without a key.";
     return;
   }
   const submit = byId("submit-live");
@@ -174,7 +174,7 @@ byId("live-form").addEventListener("submit", async (event) => {
   try {
     const response = await fetch("./api/reconcile", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Groq-API-Key": key },
+      headers: { "Content-Type": "application/json", "X-Gemini-API-Key": key },
       body: JSON.stringify({ transcript }),
     });
     const data = await response.json();

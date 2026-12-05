@@ -3,6 +3,7 @@
 import csv
 import os
 from pathlib import Path
+from urllib.parse import quote
 
 import requests
 import streamlit as st
@@ -11,10 +12,9 @@ from pydantic import ValidationError
 from schema import Cart, SYSTEM_PROMPT
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data/raw_synthetic.csv"
-GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-DEFAULT_MODEL = "openai/gpt-oss-20b"
-STRICT_MODELS = {DEFAULT_MODEL, "openai/gpt-oss-120b"}
-GROQ_CART_SCHEMA = {
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models"
+DEFAULT_MODEL = "gemini-3.1-flash-lite"
+GEMINI_CART_SCHEMA = {
     "type": "object",
     "properties": {
         "items": {
@@ -44,33 +44,25 @@ def load_examples() -> list[dict[str, str]]:
 
 
 def parse_order(transcript: str, key: str) -> Cart:
-    model = os.getenv("GROQ_MODEL", DEFAULT_MODEL)
-    output = {"response_format": {"type": "json_object"}, "temperature": 0}
-    if model in STRICT_MODELS:
-        output = {
-            "response_format": {
-                "type": "json_schema",
-                "json_schema": {"name": "kirana_cart", "strict": True, "schema": GROQ_CART_SCHEMA},
-            },
-            "reasoning_effort": "low",
-        }
+    model = quote(os.getenv("GEMINI_MODEL", DEFAULT_MODEL), safe="")
     response = requests.post(
-        GROQ_URL,
-        headers={"Authorization": f"Bearer {key}"},
+        f"{GEMINI_URL}/{model}:generateContent",
+        headers={"x-goog-api-key": key},
         json={
-            "model": model,
-            "messages": [
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": transcript},
-            ],
-            "max_completion_tokens": 2500,
-            **output,
+            "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+            "contents": [{"role": "user", "parts": [{"text": transcript}]}],
+            "generationConfig": {
+                "responseMimeType": "application/json",
+                "responseJsonSchema": GEMINI_CART_SCHEMA,
+                "maxOutputTokens": 2500,
+            },
         },
         timeout=25,
     )
     response.raise_for_status()
-    content = response.json()["choices"][0]["message"]["content"]
-    return Cart.model_validate_json(content)
+    parts = response.json()["candidates"][0]["content"]["parts"]
+    text = "".join(part["text"] for part in parts if not part.get("thought") and isinstance(part.get("text"), str))
+    return Cart.model_validate_json(text)
 
 
 def show_cart(cart: Cart, *, key: str) -> None:
@@ -111,26 +103,26 @@ def main() -> None:
         st.caption("Focus the transcript box and dictate with Wispr Flow, or type your order.")
         with st.form("parse_order"):
             transcript = st.text_area("Order transcript", height=180, max_chars=4000)
-            key = st.text_input("Groq API key", type="password", help="Optional if GROQ_API_KEY is configured.")
-            st.caption("Live parsing sends the transcript to Groq.")
+            key = st.text_input("Gemini API key", type="password", help="Optional if GEMINI_API_KEY is configured.")
+            st.caption("Live parsing sends the transcript to Gemini. [Get a key in Google AI Studio](https://aistudio.google.com/apikey).")
             submitted = st.form_submit_button("Parse order", type="primary")
         if submitted:
             st.session_state.pop("live_cart", None)
-            key = key.strip() or os.getenv("GROQ_API_KEY", "").strip()
+            key = key.strip() or os.getenv("GEMINI_API_KEY", "").strip()
             if not transcript.strip():
                 st.warning("Enter an order first.")
             elif not key:
-                st.warning("Enter a Groq API key to parse a new order.")
+                st.warning("Enter a Gemini API key to parse a new order.")
             else:
                 try:
                     with st.spinner("Reconciling order…"):
                         st.session_state.live_cart = parse_order(transcript.strip(), key)
                 except requests.HTTPError as error:
-                    st.error(f"Groq returned HTTP {error.response.status_code}. Check your key and quota.")
+                    st.error(f"Gemini returned HTTP {error.response.status_code}. Check your key and quota in Google AI Studio.")
                 except requests.RequestException:
-                    st.error("Could not reach Groq. Try again.")
+                    st.error("Could not reach Gemini. Try again.")
                 except (ValidationError, ValueError, KeyError, IndexError, TypeError):
-                    st.error("Groq returned an invalid cart. Try again or add more detail to the order.")
+                    st.error("Gemini returned an invalid cart. Try again or add more detail to the order.")
         if "live_cart" in st.session_state:
             show_cart(st.session_state.live_cart, key="download_live")
 
