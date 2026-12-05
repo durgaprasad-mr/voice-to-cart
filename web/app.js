@@ -159,12 +159,6 @@ byId("live-form").addEventListener("submit", async (event) => {
     byId("draft").focus();
     return;
   }
-  if (!key) {
-    keyField.closest("details").open = true;
-    keyField.focus();
-    status.textContent = "Enter a Gemini API key from Google AI Studio. Sample orders work without a key.";
-    return;
-  }
   const submit = byId("submit-live");
   submit.disabled = true;
   status.textContent = "Reconciling order…";
@@ -172,13 +166,21 @@ byId("live-form").addEventListener("submit", async (event) => {
   previousCart.append(node("h2", "", "Confirmed cart"), node("p", "", "Waiting for the new order."));
   byId("live-result").replaceChildren(previousCart);
   try {
+    const headers = { "Content-Type": "application/json" };
+    if (key) headers["X-Gemini-API-Key"] = key;
     const response = await fetch("./api/reconcile", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Gemini-API-Key": key },
+      headers,
       body: JSON.stringify({ transcript }),
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "The live parser is unavailable.");
+    if (!response.ok) {
+      if (!key && [401, 429, 503].includes(response.status)) {
+        keyField.closest("details").open = true;
+        keyField.focus();
+      }
+      throw new Error(data.error || "The live parser is unavailable.");
+    }
     renderCart(byId("live-result"), validateCart(data.cart));
     status.textContent = "Cart validated against the JSON schema.";
     keyField.value = "";
@@ -194,6 +196,19 @@ renderScenarios();
 renderReplay();
 showView();
 window.addEventListener("hashchange", showView);
+
+async function showLiveAccess() {
+  try {
+    const response = await fetch("./api/live-config");
+    if (response.ok && (await response.json()).publicDemo) {
+      byId("live-access").textContent = "The shared Gemini demo is available without a key, up to its daily limit.";
+      byId("key-summary").textContent = "Use my own Gemini key (optional)";
+    }
+  } catch {
+    // The form still reports the current access status when submitted.
+  }
+}
+showLiveAccess();
 
 async function showBaseline() {
   try {

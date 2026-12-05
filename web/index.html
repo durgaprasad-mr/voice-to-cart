@@ -51,14 +51,14 @@
         </details>
       </section>
       <section id="live" class="view" hidden>
-        <div class="hero compact"><div class="hero-copy"><h1>Use your own order</h1><p>Type, paste, or dictate with Wispr Flow. Parsing a new order requires a Gemini API key. <a href="#orders">Try a sample without a key</a>.</p></div></div>
+        <div class="hero compact"><div class="hero-copy"><h1>Use your own order</h1><p>Type, paste, or dictate with Wispr Flow. Gemini processes the transcript to build your cart.</p></div></div>
         <div class="desk live-desk">
           <form class="panel live-form" id="live-form">
-            <div class="panel-header"><div><h2>Your transcript</h2><p>Include the original order and any corrections.</p></div></div>
+            <div class="panel-header"><div><h2>Your transcript</h2><p id="live-access">Add a Gemini API key below, or <a href="#orders">try a reviewed sample</a>.</p></div></div>
             <label for="draft">Customer’s order</label>
             <textarea id="draft" maxlength="4000" rows="8" required placeholder="నాకు 2 kg rice కావాలి. Wait, make it 3 kg…"></textarea>
             <details class="connection">
-              <summary>Enter a Gemini API key</summary>
+              <summary id="key-summary">Enter a Gemini API key</summary>
               <label for="api-key">Gemini API key</label>
               <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Enter your Gemini API key">
               <p>Gemini receives the transcript and your key for this request. The app does not save the key. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a key in Google AI Studio</a>.</p>
