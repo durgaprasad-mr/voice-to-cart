@@ -8,3 +8,4 @@ temp/
 .streamlit/secrets.toml
 data/train.jsonl
 data/val.jsonl
+/dist/

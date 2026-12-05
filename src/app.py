@@ -12,7 +12,29 @@ from schema import Cart, SYSTEM_PROMPT
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data/raw_synthetic.csv"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-DEFAULT_MODEL = "llama-3.3-70b-versatile"
+DEFAULT_MODEL = "openai/gpt-oss-20b"
+STRICT_MODELS = {DEFAULT_MODEL, "openai/gpt-oss-120b"}
+GROQ_CART_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "quantity": {"type": "number"},
+                    "unit": {"type": "string"},
+                },
+                "required": ["name", "quantity", "unit"],
+                "additionalProperties": False,
+            },
+        },
+        "clarification_questions": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["items", "clarification_questions"],
+    "additionalProperties": False,
+}
 
 
 @st.cache_data
@@ -22,18 +44,27 @@ def load_examples() -> list[dict[str, str]]:
 
 
 def parse_order(transcript: str, key: str) -> Cart:
+    model = os.getenv("GROQ_MODEL", DEFAULT_MODEL)
+    output = {"response_format": {"type": "json_object"}, "temperature": 0}
+    if model in STRICT_MODELS:
+        output = {
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {"name": "kirana_cart", "strict": True, "schema": GROQ_CART_SCHEMA},
+            },
+            "reasoning_effort": "low",
+        }
     response = requests.post(
         GROQ_URL,
         headers={"Authorization": f"Bearer {key}"},
         json={
-            "model": os.getenv("GROQ_MODEL", DEFAULT_MODEL),
+            "model": model,
             "messages": [
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": transcript},
             ],
-            "response_format": {"type": "json_object"},
-            "temperature": 0,
-            "max_completion_tokens": 768,
+            "max_completion_tokens": 2500,
+            **output,
         },
         timeout=25,
     )
