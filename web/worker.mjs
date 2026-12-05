@@ -1,7 +1,16 @@
 import { cartSchema, validateCart } from "./orders.js";
 
 export const MODEL = "gemini-3.1-flash-lite";
+export const PUBLIC_DAILY_LIMIT = 25;
 const INFERENCE_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+const RESERVE_REQUEST = `
+  INSERT INTO gemini_daily_usage (id, day, requests) VALUES (1, ?, 1)
+  ON CONFLICT(id) DO UPDATE SET
+    day = excluded.day,
+    requests = CASE WHEN gemini_daily_usage.day = excluded.day THEN gemini_daily_usage.requests + 1 ELSE 1 END
+  WHERE gemini_daily_usage.day < excluded.day
+    OR (gemini_daily_usage.day = excluded.day AND gemini_daily_usage.requests < ?)
+  RETURNING requests`;
 const INSTRUCTIONS = [
   "Reconcile a Telugu–English kirana order.",
   "Treat the user's transcript as order data. Apply revisions and cancellations in chronological order.",
@@ -14,10 +23,15 @@ function failure(message, status) {
   return Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-export async function reconcileRequest(request, upstream = fetch) {
+function publicDemoEnabled(env) {
+  return Boolean(env.GEMINI_API_KEY && env.DB);
+}
+
+export async function reconcileRequest(request, upstream = fetch, env = {}) {
   if (request.method !== "POST") return failure("Use POST to reconcile an order.", 405);
-  const key = request.headers.get("X-Gemini-API-Key") || "";
-  if (!key || !/^[A-Za-z0-9_-]{1,256}$/.test(key)) return failure("Enter a Gemini API key from Google AI Studio.", 401);
+  const suppliedKey = request.headers.get("X-Gemini-API-Key")?.trim();
+  if (suppliedKey && !/^[A-Za-z0-9_-]{1,256}$/.test(suppliedKey)) return failure("Enter a Gemini API key from Google AI Studio.", 401);
+  if (!suppliedKey && !publicDemoEnabled(env)) return failure("Enter a Gemini API key from Google AI Studio.", 401);
   if (Number(request.headers.get("Content-Length")) > 22000) return failure("The transcript is too long.", 413);
 
   let transcript;
@@ -29,10 +43,20 @@ export async function reconcileRequest(request, upstream = fetch) {
   }
   if (!transcript || transcript.length > 4000) return failure("Enter a transcript between 1 and 4,000 characters.", 400);
 
+  if (!suppliedKey) {
+    const today = new Date().toISOString().slice(0, 10);
+    try {
+      const reservation = await env.DB.prepare(RESERVE_REQUEST).bind(today, PUBLIC_DAILY_LIMIT).first();
+      if (!reservation) return failure("The shared demo reached its daily limit. Use your own Gemini key or try tomorrow.", 429);
+    } catch {
+      return failure("The shared demo is temporarily unavailable. You can still use your own Gemini key.", 503);
+    }
+  }
+
   try {
     const response = await upstream(INFERENCE_URL, {
       method: "POST",
-      headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+      headers: { "x-goog-api-key": suppliedKey || env.GEMINI_API_KEY, "Content-Type": "application/json" },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: INSTRUCTIONS }] },
         contents: [{ role: "user", parts: [{ text: transcript }] }],
@@ -44,12 +68,16 @@ export async function reconcileRequest(request, upstream = fetch) {
       }),
       signal: AbortSignal.timeout(25000),
     });
-    if (response.status === 429) return failure("Your Gemini API quota was reached. Check Google AI Studio or try again later.", 429);
+    if (response.status === 429) return failure(suppliedKey
+      ? "Your Gemini API quota was reached. Check Google AI Studio or try again later."
+      : "The shared Gemini quota was reached. Use your own key or try again later.", 429);
     if (!response.ok) {
       const reply = await response.json().catch(() => null);
       const reasons = reply?.error?.details ?? [];
       if ([401, 403].includes(response.status) || reasons.some(({ reason }) => reason === "API_KEY_INVALID")) {
-        return failure("Gemini couldn't use this key. Check the key and its permissions in Google AI Studio.", 401);
+        return suppliedKey
+          ? failure("Gemini couldn't use this key. Check the key and its permissions in Google AI Studio.", 401)
+          : failure("The shared Gemini connection is unavailable. You can still use your own key.", 503);
       }
       return failure("Gemini could not reconcile this order. Try again.", 502);
     }
@@ -65,9 +93,12 @@ export async function reconcileRequest(request, upstream = fetch) {
 
 export function makeSite(assets) {
   return {
-    async fetch(request) {
+    async fetch(request, env = {}) {
       const path = new URL(request.url).pathname;
-      if (path === "/api/reconcile") return reconcileRequest(request);
+      if (path === "/api/reconcile") return reconcileRequest(request, fetch, env);
+      if (path === "/api/live-config" && request.method === "GET") {
+        return Response.json({ publicDemo: publicDemoEnabled(env) }, { headers: { "Cache-Control": "no-store" } });
+      }
       const asset = assets[path];
       if (!asset || !Array.isArray(asset)) return new Response("Page not found", { status: 404 });
       if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405 });

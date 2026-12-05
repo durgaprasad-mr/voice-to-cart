@@ -16,7 +16,9 @@ Open the demo and tap **Next message** twice. In the first sample, sugar leaves 
 
 *Mobile screenshot from the first release.*
 
-For a new order, open **Use my order**, paste or dictate a transcript with Wispr Flow, enter a Gemini API key, and select **Build cart**. Live parsing uses `gemini-3.1-flash-lite` with JSON Schema output. The Qwen2.5 QLoRA pipeline is evaluated separately. [Get a Gemini API key in Google AI Studio](https://aistudio.google.com/apikey)
+For a new order, open **Use my order**, paste or dictate a transcript with Wispr Flow, and select **Build cart**. When the shared demo is available, reviewers can run live Gemini without a key. The shared demo allows 25 requests per day and resets at 00:00 UTC. Reviewers can also use their own Gemini key. Live parsing uses `gemini-3.1-flash-lite` with JSON Schema output. [Get a Gemini API key in Google AI Studio](https://aistudio.google.com/apikey)
+
+To enable shared access on ChatGPT Sites, save `GEMINI_API_KEY` as a Site secret and publish. The D1 database stores only a date and request count for the shared limit. [Manage Site secrets](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites)
 
 The Codespaces badge starts the Streamlit implementation on port 8501. In VS Code, open **Ports → 8501 → Open in Browser**. Streamlit also defaults to `gemini-3.1-flash-lite`. Set `GEMINI_MODEL` to override it.
 

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { applyTurns, cartSchema, scenarios, validateCart } from "./orders.js";
-import { makeSite, MODEL, reconcileRequest } from "./worker.mjs";
+import { makeSite, MODEL, PUBLIC_DAILY_LIMIT, reconcileRequest } from "./worker.mjs";
 
 const [rice, fish, okra, bulk] = scenarios;
 const initial = applyTurns(rice.turns.slice(0, 1));
@@ -46,7 +48,36 @@ const invalidKey = await reconcileRequest(request("test", "test_key"), async () 
 assert.equal(invalidKey.status, 401);
 const limited = await reconcileRequest(request("test", "test_key"), async () => new Response(null, { status: 429 }));
 assert.equal(limited.status, 429);
+
+const database = new DatabaseSync(":memory:");
+database.exec(readFileSync(new URL("../drizzle/0000_gemini_daily_usage.sql", import.meta.url), "utf8"));
+const shared = {
+  GEMINI_API_KEY: "shared_test_key",
+  DB: { prepare: (sql) => ({ bind: (...values) => ({ first: () => database.prepare(sql).get(...values) }) }) },
+};
+let sharedCalls = 0;
+const sharedUpstream = async (_url, options) => {
+  assert.equal(options.headers["x-goog-api-key"], "shared_test_key");
+  sharedCalls += 1;
+  return modelResponse(JSON.stringify(final.cart));
+};
+assert.equal((await reconcileRequest(request(" "), sharedUpstream, shared)).status, 400);
+const responses = await Promise.all(Array.from({ length: PUBLIC_DAILY_LIMIT + 2 }, () =>
+  reconcileRequest(request("3 kg rice"), sharedUpstream, shared)));
+assert.equal(responses.filter(({ status }) => status === 200).length, PUBLIC_DAILY_LIMIT);
+assert.equal(responses.filter(({ status }) => status === 429).length, 2);
+assert.equal(sharedCalls, PUBLIC_DAILY_LIMIT);
+assert.equal((await reconcileRequest(request("test", "personal_key"), async (_url, options) => {
+  assert.equal(options.headers["x-goog-api-key"], "personal_key");
+  return modelResponse(JSON.stringify(final.cart));
+}, shared)).status, 200);
+database.exec("UPDATE gemini_daily_usage SET day = '2020-01-01'");
+assert.equal((await reconcileRequest(request("3 kg rice"), sharedUpstream, shared)).status, 200);
+assert.equal(database.prepare("SELECT requests FROM gemini_daily_usage").get().requests, 1);
 const site = makeSite({ "/": ["text/html", "<h1>Kirana</h1>"] });
 assert.equal(await (await site.fetch(new Request("https://example.test/"))).text(), "<h1>Kirana</h1>");
 assert.equal((await site.fetch(new Request("https://example.test/missing"))).status, 404);
-console.log("Verified four order replays, API schema handling, and static serving.");
+const config = new Request("https://example.test/api/live-config");
+assert.deepEqual(await (await site.fetch(config, shared)).json(), { publicDemo: true });
+assert.deepEqual(await (await site.fetch(config, { GEMINI_API_KEY: shared.GEMINI_API_KEY })).json(), { publicDemo: false });
+console.log("Verified four order replays, Gemini schema handling, and the shared daily limit.");

@@ -1,0 +1,58 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "eba429ad-6084-4e77-9ac5-04449a917c7e",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "tables": {
+    "gemini_daily_usage": {
+      "name": "gemini_daily_usage",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "day": {
+          "name": "day",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "requests": {
+          "name": "requests",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "gemini_daily_usage_single_row": {
+          "name": "gemini_daily_usage_single_row",
+          "value": "\"gemini_daily_usage\".\"id\" = 1"
+        },
+        "gemini_daily_usage_positive_count": {
+          "name": "gemini_daily_usage_positive_count",
+          "value": "\"gemini_daily_usage\".\"requests\" > 0"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}
