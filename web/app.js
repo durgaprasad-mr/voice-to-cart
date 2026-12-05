@@ -21,7 +21,7 @@ function downloadCart(cart) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function renderCart(target, cart, history = []) {
+function renderCart(target, cart, history = [], showExport = true) {
   const section = node("article", "panel cart-panel");
   const header = node("div", "panel-header");
   header.append(node("h2", "", "Confirmed cart"), node("span", "result-badge", cart.items.length + " items"));
@@ -39,10 +39,12 @@ function renderCart(target, cart, history = []) {
   }
   if (cart.items.length === 0) list.append(node("p", "empty", "No confirmed items yet."));
   section.append(list);
-  const exportButton = node("button", "button secondary export", "Download cart JSON");
-  exportButton.type = "button";
-  exportButton.addEventListener("click", () => downloadCart(cart));
-  section.append(exportButton);
+  if (showExport) {
+    const exportButton = node("button", "button secondary export", "Download final cart");
+    exportButton.type = "button";
+    exportButton.addEventListener("click", () => downloadCart(cart));
+    section.append(exportButton);
+  }
   target.replaceChildren(section);
 
   if (cart.clarification_questions.length) {
@@ -78,6 +80,8 @@ function renderScenarios() {
       selected = scenario;
       step = 1;
       renderReplay();
+      byId("scenario-picker").open = false;
+      byId("next").focus();
     });
     group.append(button);
   }
@@ -85,16 +89,15 @@ function renderScenarios() {
 
 function renderReplay() {
   const { cart, history } = applyTurns(selected.turns.slice(0, step));
+  const complete = step === selected.turns.length;
   for (const button of byId("scenarios").children) {
     button.setAttribute("aria-pressed", String(button.dataset.scenario === selected.id));
   }
 
   byId("scenario-title").textContent = selected.title;
-  byId("step-label").textContent = "Message " + step + " of " + selected.turns.length;
-  byId("restart").disabled = step === 1;
-  byId("previous").disabled = step <= 1;
-  byId("next").disabled = step === selected.turns.length;
-  byId("next").textContent = step === selected.turns.length ? "Order complete" : "Next message";
+  byId("step-label").textContent = complete ? "Order complete" : "Message " + step + " of " + selected.turns.length;
+  byId("previous").hidden = step === 1;
+  byId("next").textContent = complete ? "Replay sample" : "Next message";
 
   const metrics = [
     ["Confirmed items", cart.items.length],
@@ -122,7 +125,7 @@ function renderReplay() {
     row.append(node("span", "event-tag " + event.type, labels[event.type]), info, node("span", "event-turn", "Message " + event.turn));
     return row;
   }));
-  renderCart(byId("order-result"), cart, history);
+  renderCart(byId("order-result"), cart, history, complete);
 }
 
 function showView() {
@@ -135,12 +138,14 @@ function showView() {
   });
 }
 
-byId("restart").addEventListener("click", () => { step = 1; renderReplay(); });
-byId("previous").addEventListener("click", () => { step -= 1; renderReplay(); });
-byId("next").addEventListener("click", () => { step += 1; renderReplay(); });
-byId("load-draft").addEventListener("click", () => {
-  byId("draft").value = selected.turns.map(({ text }) => text).join("\n");
-  byId("draft").focus();
+byId("previous").addEventListener("click", () => {
+  step -= 1;
+  renderReplay();
+  if (step === 1) byId("next").focus();
+});
+byId("next").addEventListener("click", () => {
+  step = step === selected.turns.length ? 1 : step + 1;
+  renderReplay();
 });
 
 byId("live-form").addEventListener("submit", async (event) => {
