@@ -25,8 +25,8 @@
         <div class="hero">
           <div class="hero-copy">
             <p class="eyebrow">TELUGU &amp; ENGLISH</p>
-            <h1>Kirana Order Desk</h1>
-            <p>Follow a spoken order as quantities change, items get cancelled, and questions come up.</p>
+            <h1>Review a kirana order</h1>
+            <p>Advance one message at a time and watch the cart update.</p>
           </div>
           <div class="hero-metrics" id="metrics" aria-label="Order summary"></div>
         </div>
@@ -37,13 +37,13 @@
         <div class="desk">
           <div class="work">
             <article class="panel transcript-panel">
-              <div class="panel-header"><div><p class="panel-label">REVIEWED REPLAY</p><h2 id="scenario-title">Order transcript</h2></div><span class="step-indicator" id="step-label"></span></div>
-              <div id="transcript" class="transcript"></div>
+              <div class="panel-header"><h2 id="scenario-title">Order transcript</h2><span class="step-indicator" id="step-label" aria-live="polite"></span></div>
               <div class="replay-controls">
-                <button class="button secondary" id="restart" type="button">Replay order</button>
-                <button class="button secondary back-step" id="previous" type="button">Previous</button>
+                <button class="button secondary" id="restart" type="button">Restart</button>
+                <button class="button secondary" id="previous" type="button">Previous</button>
                 <button class="button primary" id="next" type="button">Next message</button>
               </div>
+              <div id="transcript" class="transcript"></div>
             </article>
             <article class="panel history-panel">
               <div class="panel-header"><div><h2>Change log</h2><p>Every applied addition, revision, and cancellation.</p></div></div>
