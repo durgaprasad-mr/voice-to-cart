@@ -23,15 +23,19 @@ function failure(message, status) {
   return Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-function publicDemoEnabled(env) {
-  return Boolean(env.GEMINI_API_KEY && env.DB);
+function sharedGeminiKey(env) {
+  if (env.GEMINI_API_KEY) return env.GEMINI_API_KEY;
+  // Accept accidental padding in a saved variable name.
+  const savedName = Object.keys(env).find((name) => name !== "GEMINI_API_KEY" && name.trim() === "GEMINI_API_KEY");
+  return savedName ? env[savedName] : undefined;
 }
 
 export async function reconcileRequest(request, upstream = fetch, env = {}) {
   if (request.method !== "POST") return failure("Use POST to reconcile an order.", 405);
   const suppliedKey = request.headers.get("X-Gemini-API-Key")?.trim();
   if (suppliedKey && !/^[A-Za-z0-9_-]{1,256}$/.test(suppliedKey)) return failure("Enter a Gemini API key from Google AI Studio.", 401);
-  if (!suppliedKey && !publicDemoEnabled(env)) return failure("Enter a Gemini API key from Google AI Studio.", 401);
+  const sharedKey = suppliedKey ? undefined : sharedGeminiKey(env);
+  if (!suppliedKey && (!sharedKey || !env.DB)) return failure("Enter a Gemini API key from Google AI Studio.", 401);
   if (Number(request.headers.get("Content-Length")) > 22000) return failure("The transcript is too long.", 413);
 
   let transcript;
@@ -56,7 +60,7 @@ export async function reconcileRequest(request, upstream = fetch, env = {}) {
   try {
     const response = await upstream(INFERENCE_URL, {
       method: "POST",
-      headers: { "x-goog-api-key": suppliedKey || env.GEMINI_API_KEY, "Content-Type": "application/json" },
+      headers: { "x-goog-api-key": suppliedKey || sharedKey, "Content-Type": "application/json" },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: INSTRUCTIONS }] },
         contents: [{ role: "user", parts: [{ text: transcript }] }],
@@ -97,7 +101,7 @@ export function makeSite(assets) {
       const path = new URL(request.url).pathname;
       if (path === "/api/reconcile") return reconcileRequest(request, fetch, env);
       if (path === "/api/live-config" && request.method === "GET") {
-        return Response.json({ publicDemo: publicDemoEnabled(env) }, { headers: { "Cache-Control": "no-store" } });
+        return Response.json({ publicDemo: Boolean(env.DB && sharedGeminiKey(env)) }, { headers: { "Cache-Control": "no-store" } });
       }
       const asset = assets[path];
       if (!asset || !Array.isArray(asset)) return new Response("Page not found", { status: 404 });

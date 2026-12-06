@@ -80,4 +80,7 @@ assert.equal((await site.fetch(new Request("https://example.test/missing"))).sta
 const config = new Request("https://example.test/api/live-config");
 assert.deepEqual(await (await site.fetch(config, shared)).json(), { publicDemo: true });
 assert.deepEqual(await (await site.fetch(config, { GEMINI_API_KEY: shared.GEMINI_API_KEY })).json(), { publicDemo: false });
+const padded = { "    GEMINI_API_KEY": shared.GEMINI_API_KEY, DB: shared.DB };
+assert.deepEqual(await (await site.fetch(config, padded)).json(), { publicDemo: true });
+assert.equal((await reconcileRequest(request("3 kg rice"), sharedUpstream, padded)).status, 200);
 console.log("Verified four order replays, Gemini schema handling, and the shared daily limit.");
