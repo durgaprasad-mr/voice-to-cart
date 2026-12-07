@@ -47,6 +47,12 @@ function renderCart(target, cart, history = [], showExport = true) {
   }
   target.replaceChildren(section);
 
+  if (cart.customer_message) {
+    const message = node("article", "panel customer-message");
+    message.append(node("h2", "", "Customer message"), node("p", "", cart.customer_message));
+    target.append(message);
+  }
+
   if (cart.clarification_questions.length) {
     const questions = node("article", "panel questions");
     const questionList = node("ul");
@@ -171,7 +177,7 @@ byId("live-form").addEventListener("submit", async (event) => {
     const response = await fetch("./api/reconcile", {
       method: "POST",
       headers,
-      body: JSON.stringify({ transcript }),
+      body: JSON.stringify({ transcript, customerMessage: byId("customer-message").value.trim() }),
     });
     const data = await response.json();
     if (!response.ok) {
