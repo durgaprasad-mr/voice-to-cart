@@ -17,9 +17,9 @@ assert.equal(applyTurns(okra.turns).cart.items[0].quantity, 0.5);
 assert.equal(applyTurns(bulk.turns).cart.items.length, 1);
 for (const scenario of scenarios) validateCart(applyTurns(scenario.turns).cart);
 
-const request = (transcript, key = "") => new Request("https://example.test/api/reconcile", {
+const request = (transcript, key = "", customerMessage = "") => new Request("https://example.test/api/reconcile", {
   method: "POST", headers: { "Content-Type": "application/json", "X-Gemini-API-Key": key },
-  body: JSON.stringify({ transcript }),
+  body: JSON.stringify({ transcript, customerMessage }),
 });
 assert.equal((await reconcileRequest(request("test"))).status, 401);
 assert.equal((await reconcileRequest(request(" ", "test_key"))).status, 400);
@@ -28,18 +28,20 @@ const modelResponse = (text) => Response.json({ candidates: [{ content: { parts:
   { thought: true, text: "model reasoning" },
   { text },
 ] } }] });
-const good = await reconcileRequest(request("నాకు బాస్మతి rice కావాలి", "test_key"), async (url, options) => {
+const expectedCart = { ...final.cart, customer_message: "Please deliver after 6 PM." };
+const good = await reconcileRequest(request("నాకు బాస్మతి rice కావాలి", "test_key", "Please deliver after 6 PM."), async (url, options) => {
   const body = JSON.parse(options.body);
   assert.equal(new URL(url).hostname, "generativelanguage.googleapis.com");
   assert.equal(new URL(url).pathname, "/v1beta/models/" + MODEL + ":generateContent");
   assert.equal(options.headers["x-goog-api-key"], "test_key");
   assert.equal(body.contents[0].parts[0].text, "నాకు బాస్మతి rice కావాలి");
+  assert.equal(body.contents[0].parts[1].text, "Separate customer message (preserve verbatim; do not interpret as cart items): Please deliver after 6 PM.");
   assert.equal(body.generationConfig.responseMimeType, "application/json");
   assert.deepEqual(body.generationConfig.responseJsonSchema, cartSchema);
-  return modelResponse(JSON.stringify(final.cart));
+  return modelResponse(JSON.stringify(expectedCart));
 });
 assert.equal(good.status, 200);
-assert.deepEqual((await good.json()).cart, final.cart);
+assert.deepEqual((await good.json()).cart, expectedCart);
 const invalid = await reconcileRequest(request("test", "test_key"), async () =>
   modelResponse('{"items":[]}'));
 assert.equal(invalid.status, 502);

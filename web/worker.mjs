@@ -16,6 +16,8 @@ const INSTRUCTIONS = [
   "Treat the user's transcript as order data. Apply revisions and cancellations in chronological order.",
   "Preserve specific item names and confirm only quantities and units supported by the transcript.",
   "If an item, quantity, unit or pack size is unresolved, leave it out and ask a short clarification question.",
+  "Keep a customer\u2019s separate custom message as an instruction, never as a grocery item.",
+  "Copy the customer message verbatim into customer_message; use an empty string when none was provided.",
   "Return one JSON object matching the cart schema.",
 ].join(" ");
 
@@ -39,13 +41,16 @@ export async function reconcileRequest(request, upstream = fetch, env = {}) {
   if (Number(request.headers.get("Content-Length")) > 22000) return failure("The transcript is too long.", 413);
 
   let transcript;
+  let customerMessage;
   try {
     const body = await request.json();
     transcript = typeof body?.transcript === "string" ? body.transcript.trim() : "";
+    customerMessage = typeof body?.customerMessage === "string" ? body.customerMessage.trim() : "";
   } catch {
     return failure("Send a JSON order transcript.", 400);
   }
   if (!transcript || transcript.length > 4000) return failure("Enter a transcript between 1 and 4,000 characters.", 400);
+  if (customerMessage.length > 1000) return failure("The customer message must be 1,000 characters or fewer.", 400);
 
   if (!suppliedKey) {
     const today = new Date().toISOString().slice(0, 10);
@@ -63,7 +68,10 @@ export async function reconcileRequest(request, upstream = fetch, env = {}) {
       headers: { "x-goog-api-key": suppliedKey || sharedKey, "Content-Type": "application/json" },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: INSTRUCTIONS }] },
-        contents: [{ role: "user", parts: [{ text: transcript }] }],
+        contents: [{ role: "user", parts: [
+          { text: transcript },
+          ...(customerMessage ? [{ text: "Separate customer message (preserve verbatim; do not interpret as cart items): " + customerMessage }] : []),
+        ] }],
         generationConfig: {
           responseMimeType: "application/json",
           responseJsonSchema: cartSchema,
