@@ -120,7 +120,7 @@ export function applyTurns(turns) {
       }
     }
   });
-  return { cart: { items: [...items.values()], clarification_questions: questions }, history };
+  return { cart: { items: [...items.values()], clarification_questions: questions, customer_message: "" }, history };
 }
 
 export const cartSchema = {
@@ -136,6 +136,7 @@ export const cartSchema = {
       },
     },
     clarification_questions: { type: "array", items: { type: "string" } },
+    customer_message: { type: "string" },
   },
   required: ["items", "clarification_questions"],
   additionalProperties: false,
@@ -145,7 +146,7 @@ export function validateCart(cart) {
   const nonBlank = (value) => typeof value === "string" && value.trim().length > 0;
   const itemKeys = ["name", "quantity", "unit"];
   if (
-    !cart || Object.keys(cart).length !== 2 || !Array.isArray(cart.items) ||
+    !cart || Object.keys(cart).length !== 3 || typeof cart.customer_message !== "string" || !Array.isArray(cart.items) ||
     !Array.isArray(cart.clarification_questions) || !cart.clarification_questions.every(nonBlank) ||
     !cart.items.every((row) => row && Object.keys(row).length === itemKeys.length &&
       nonBlank(row.name) && nonBlank(row.unit) && Number.isFinite(row.quantity) && row.quantity > 0)
