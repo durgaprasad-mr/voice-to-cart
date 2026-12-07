@@ -57,6 +57,9 @@
             <div class="panel-header"><div><h2>Your transcript</h2><p id="live-access">Add a Gemini API key below, or <a href="#orders">try a reviewed sample</a>.</p></div></div>
             <label for="draft">Customer’s order</label>
             <textarea id="draft" maxlength="4000" rows="8" required placeholder="నాకు 2 kg rice కావాలి. Wait, make it 3 kg…"></textarea>
+            <label for="customer-message">Customer message / special instructions <span class="optional">(optional)</span></label>
+            <textarea id="customer-message" maxlength="1000" rows="3" placeholder="Example: Please deliver after 6 PM. Keep the rice separate."></textarea>
+            <p class="field-hint">Type a note or use your phone keyboard’s microphone to dictate it. Gemini keeps this message separate from the cart items.</p>
             <details class="connection">
               <summary id="key-summary">Enter a Gemini API key</summary>
               <label for="api-key">Gemini API key</label>
