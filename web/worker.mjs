@@ -80,12 +80,21 @@ export async function reconcileRequest(request, upstream = fetch, env = {}) {
       : "The shared Gemini quota was reached. Use your own key or try again later.", 429);
     if (!response.ok) {
       const reply = await response.json().catch(() => null);
-      const reasons = reply?.error?.details ?? [];
+      const reasons = Array.isArray(reply?.error?.details) ? reply.error.details : [];
       if ([401, 403].includes(response.status) || reasons.some(({ reason }) => reason === "API_KEY_INVALID")) {
         return suppliedKey
           ? failure("Gemini couldn't use this key. Check the key and its permissions in Google AI Studio.", 401)
           : failure("The shared Gemini connection is unavailable. You can still use your own key.", 503);
       }
+      const message = typeof reply?.error?.message === "string" ? reply.error.message : "";
+      console.error("Gemini upstream request failed", {
+        status: response.status,
+        providerStatus: /^[A-Z_]+$/.test(reply?.error?.status ?? "") ? reply.error.status : undefined,
+        regionError: /region|location|country/i.test(message),
+        billingError: /billing|payment|quota/i.test(message),
+        modelError: /model.+(?:not found|not supported|unavailable)/i.test(message),
+        schemaError: /schema|generation.?config|invalid json/i.test(message),
+      });
       return failure("Gemini could not reconcile this order. Try again.", 502);
     }
     const reply = await response.json();
