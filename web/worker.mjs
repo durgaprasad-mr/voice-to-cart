@@ -19,8 +19,8 @@ const INSTRUCTIONS = [
   "Return one JSON object matching the cart schema.",
 ].join(" ");
 
-function failure(message, status) {
-  return Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
+function failure(message, status, details = {}) {
+  return Response.json({ error: message, ...details }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
 function sharedGeminiKey(env) {
@@ -87,15 +87,16 @@ export async function reconcileRequest(request, upstream = fetch, env = {}) {
           : failure("The shared Gemini connection is unavailable. You can still use your own key.", 503);
       }
       const message = typeof reply?.error?.message === "string" ? reply.error.message : "";
-      console.error("Gemini upstream request failed", {
+      const upstreamStatus = {
         status: response.status,
         providerStatus: /^[A-Z_]+$/.test(reply?.error?.status ?? "") ? reply.error.status : undefined,
         regionError: /region|location|country/i.test(message),
         billingError: /billing|payment|quota/i.test(message),
         modelError: /model.+(?:not found|not supported|unavailable)/i.test(message),
         schemaError: /schema|generation.?config|invalid json/i.test(message),
-      });
-      return failure("Gemini could not reconcile this order. Try again.", 502);
+      };
+      console.error("Gemini upstream request failed", upstreamStatus);
+      return failure("Gemini could not reconcile this order. Try again.", 502, { upstream: upstreamStatus });
     }
     const reply = await response.json();
     const parts = reply.candidates?.[0]?.content?.parts ?? [];
