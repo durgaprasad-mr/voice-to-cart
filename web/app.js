@@ -49,7 +49,7 @@ function renderCart(target, cart, history = [], showExport = true) {
 
   if (cart.customer_message) {
     const message = node("article", "panel customer-message");
-    message.append(node("h2", "", "Customer message"), node("p", "", cart.customer_message));
+    message.append(node("h2", "", "Delivery note"), node("p", "", cart.customer_message));
     target.append(message);
   }
 
@@ -154,9 +154,63 @@ byId("next").addEventListener("click", () => {
   renderReplay();
 });
 
+const orderMessages = byId("order-messages");
+const maxOrderLength = byId("draft").maxLength || 4000;
+let nextMessageId = 2;
+
+function markCartOutdated() {
+  const result = byId("live-result");
+  if (!result.querySelector(".cart-panel")) return;
+  const prompt = node("article", "panel empty-live");
+  prompt.append(node("h2", "", "Confirmed cart"), node("p", "", "Build the cart again to apply your changes."));
+  result.replaceChildren(prompt);
+  byId("live-status").textContent = "Order changed.";
+}
+
+byId("add-message").addEventListener("click", () => {
+  const lastField = orderMessages.lastElementChild.querySelector("textarea");
+  if (!lastField.value.trim()) {
+    lastField.focus();
+    return;
+  }
+
+  const position = orderMessages.children.length + 1;
+  const row = node("div", "order-message");
+  const heading = node("div", "order-message-header");
+  const field = node("textarea");
+  field.id = "draft-" + nextMessageId++;
+  field.rows = 3;
+  field.maxLength = maxOrderLength;
+  field.placeholder = "Wait, make the rice 3 kg…";
+  const label = node("label", "", "Customer message " + position);
+  label.htmlFor = field.id;
+  const remove = node("button", "button secondary remove-message", "Remove");
+  remove.type = "button";
+  remove.setAttribute("aria-label", "Remove message " + position);
+  remove.addEventListener("click", () => {
+    const previous = row.previousElementSibling.querySelector("textarea");
+    row.remove();
+    for (const [index, message] of Array.from(orderMessages.children).entries()) {
+      message.querySelector("label").textContent = "Customer message " + (index + 1);
+      message.querySelector(".remove-message")?.setAttribute("aria-label", "Remove message " + (index + 1));
+    }
+    markCartOutdated();
+    previous.focus();
+  });
+  heading.append(label, remove);
+  row.append(heading, field);
+  orderMessages.append(row);
+  field.focus();
+});
+
+byId("order-fields").addEventListener("input", markCartOutdated);
+
 byId("live-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const transcript = byId("draft").value.trim();
+  const submit = byId("submit-live");
+  if (submit.disabled) return;
+  const transcript = Array.from(orderMessages.querySelectorAll("textarea"), (field) => field.value.trim())
+    .filter(Boolean).join("\n\n");
   const keyField = byId("api-key");
   const key = keyField.value.trim();
   const status = byId("live-status");
@@ -165,7 +219,12 @@ byId("live-form").addEventListener("submit", async (event) => {
     byId("draft").focus();
     return;
   }
-  const submit = byId("submit-live");
+  if (transcript.length > maxOrderLength) {
+    status.textContent = "Shorten the order to 4,000 characters across all messages.";
+    return;
+  }
+  const orderFields = byId("order-fields");
+  orderFields.disabled = true;
   submit.disabled = true;
   status.textContent = "Reconciling order…";
   const previousCart = node("article", "panel empty-live");
@@ -194,6 +253,7 @@ byId("live-form").addEventListener("submit", async (event) => {
     status.textContent = error.message;
     previousCart.lastChild.textContent = "No cart was generated for this request.";
   } finally {
+    orderFields.disabled = false;
     submit.disabled = false;
   }
 });

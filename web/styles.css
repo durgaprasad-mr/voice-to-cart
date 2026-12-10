@@ -161,6 +161,13 @@ main { padding: 20px 24px 24px; }
 .live-form label { display: block; font-weight: 700; margin: 11px 0 4px; }
 .live-form textarea, .live-form input { width: 100%; border: 1px solid #ccd9cc; border-radius: 10px; background: #f6f9f3; color: var(--ink); padding: 10px 12px; font-size: 1rem; }
 .live-form textarea { resize: vertical; line-height: 1.5; }
+.order-fields { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.order-messages { display: grid; gap: 8px; }
+.order-message-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.order-message-header label { margin: 0; }
+.order-message-header .remove-message { padding: 4px 8px; min-height: 36px; }
+#add-message { margin-top: 8px; }
+.customer-message p { margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .connection { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
 .connection summary { cursor: pointer; font-weight: 700; }
 .connection p { color: var(--muted); font-size: .89rem; margin-top: 5px; }

@@ -16,8 +16,6 @@ const INSTRUCTIONS = [
   "Treat the user's transcript as order data. Apply revisions and cancellations in chronological order.",
   "Preserve specific item names and confirm only quantities and units supported by the transcript.",
   "If an item, quantity, unit or pack size is unresolved, leave it out and ask a short clarification question.",
-  "Keep a customer\u2019s separate custom message as an instruction, never as a grocery item.",
-  "Copy the customer message verbatim into customer_message; use an empty string when none was provided.",
   "Return one JSON object matching the cart schema.",
 ].join(" ");
 
@@ -38,7 +36,7 @@ export async function reconcileRequest(request, upstream = fetch, env = {}) {
   if (suppliedKey && !/^[A-Za-z0-9_-]{1,256}$/.test(suppliedKey)) return failure("Enter a Gemini API key from Google AI Studio.", 401);
   const sharedKey = suppliedKey ? undefined : sharedGeminiKey(env);
   if (!suppliedKey && (!sharedKey || !env.DB)) return failure("Enter a Gemini API key from Google AI Studio.", 401);
-  if (Number(request.headers.get("Content-Length")) > 22000) return failure("The transcript is too long.", 413);
+  if (Number(request.headers.get("Content-Length")) > 32000) return failure("The order is too long.", 413);
 
   let transcript;
   let customerMessage;
@@ -68,10 +66,7 @@ export async function reconcileRequest(request, upstream = fetch, env = {}) {
       headers: { "x-goog-api-key": suppliedKey || sharedKey, "Content-Type": "application/json" },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: INSTRUCTIONS }] },
-        contents: [{ role: "user", parts: [
-          { text: transcript },
-          ...(customerMessage ? [{ text: "Separate customer message (preserve verbatim; do not interpret as cart items): " + customerMessage }] : []),
-        ] }],
+        contents: [{ role: "user", parts: [{ text: transcript }] }],
         generationConfig: {
           responseMimeType: "application/json",
           responseJsonSchema: cartSchema,
@@ -96,7 +91,9 @@ export async function reconcileRequest(request, upstream = fetch, env = {}) {
     const reply = await response.json();
     const parts = reply.candidates?.[0]?.content?.parts ?? [];
     const text = parts.filter((part) => !part.thought && typeof part.text === "string").map(({ text }) => text).join("");
-    const cart = validateCart(JSON.parse(text));
+    const { items, clarification_questions } = validateCart(JSON.parse(text));
+    const cart = { items, clarification_questions };
+    if (customerMessage) cart.customer_message = customerMessage;
     return Response.json({ cart, model: MODEL }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return failure("The model did not return a valid cart. Try again or shorten the order.", 502);
