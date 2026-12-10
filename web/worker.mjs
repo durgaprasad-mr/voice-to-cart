@@ -1,8 +1,9 @@
 import { cartSchema, validateCart } from "./orders.js";
 
 export const MODEL = "gemini-3.1-flash-lite";
+export const FALLBACK_MODEL = "gemini-3.5-flash-lite";
 export const PUBLIC_DAILY_LIMIT = 25;
-const INFERENCE_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+const INFERENCE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 const RESERVE_REQUEST = `
   INSERT INTO gemini_daily_usage (id, day, requests) VALUES (1, ?, 1)
   ON CONFLICT(id) DO UPDATE SET
@@ -19,8 +20,8 @@ const INSTRUCTIONS = [
   "Return one JSON object matching the cart schema.",
 ].join(" ");
 
-function failure(message, status, details = {}) {
-  return Response.json({ error: message, ...details }, { status, headers: { "Cache-Control": "no-store" } });
+function failure(message, status) {
+  return Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
 function sharedGeminiKey(env) {
@@ -61,7 +62,7 @@ export async function reconcileRequest(request, upstream = fetch, env = {}) {
   }
 
   try {
-    const response = await upstream(INFERENCE_URL, {
+    const options = {
       method: "POST",
       headers: { "x-goog-api-key": suppliedKey || sharedKey, "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -74,7 +75,13 @@ export async function reconcileRequest(request, upstream = fetch, env = {}) {
         },
       }),
       signal: AbortSignal.timeout(25000),
-    });
+    };
+    let model = MODEL;
+    let response = await upstream(`${INFERENCE_URL}/${model}:generateContent`, options);
+    if (response.status === 503) {
+      model = FALLBACK_MODEL;
+      response = await upstream(`${INFERENCE_URL}/${model}:generateContent`, options);
+    }
     if (response.status === 429) return failure(suppliedKey
       ? "Your Gemini API quota was reached. Check Google AI Studio or try again later."
       : "The shared Gemini quota was reached. Use your own key or try again later.", 429);
@@ -96,7 +103,8 @@ export async function reconcileRequest(request, upstream = fetch, env = {}) {
         schemaError: /schema|generation.?config|invalid json/i.test(message),
       };
       console.error("Gemini upstream request failed", upstreamStatus);
-      return failure("Gemini could not reconcile this order. Try again.", 502, { upstream: upstreamStatus });
+      if (response.status === 503) return failure("Gemini is temporarily unavailable. Your messages are still here. Try again shortly.", 503);
+      return failure("Gemini could not reconcile this order. Try again.", 502);
     }
     const reply = await response.json();
     const parts = reply.candidates?.[0]?.content?.parts ?? [];
@@ -104,7 +112,7 @@ export async function reconcileRequest(request, upstream = fetch, env = {}) {
     const { items, clarification_questions } = validateCart(JSON.parse(text));
     const cart = { items, clarification_questions };
     if (customerMessage) cart.customer_message = customerMessage;
-    return Response.json({ cart, model: MODEL }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ cart, model }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return failure("The model did not return a valid cart. Try again or shorten the order.", 502);
   }

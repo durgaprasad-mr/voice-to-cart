@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { applyTurns, cartSchema, scenarios, validateCart } from "./orders.js";
-import { makeSite, MODEL, PUBLIC_DAILY_LIMIT, reconcileRequest } from "./worker.mjs";
+import { FALLBACK_MODEL, makeSite, MODEL, PUBLIC_DAILY_LIMIT, reconcileRequest } from "./worker.mjs";
 
 const [rice, fish, okra, bulk] = scenarios;
 const initial = applyTurns(rice.turns.slice(0, 1));
@@ -52,6 +52,13 @@ const invalidKey = await reconcileRequest(request("test", "test_key"), async () 
 assert.equal(invalidKey.status, 401);
 const limited = await reconcileRequest(request("test", "test_key"), async () => new Response(null, { status: 429 }));
 assert.equal(limited.status, 429);
+const attemptedModels = [];
+const recovered = await reconcileRequest(request("test", "test_key"), async (url) => {
+  attemptedModels.push(new URL(url).pathname.split("/").at(-1));
+  return attemptedModels.length === 1 ? new Response(null, { status: 503 }) : modelResponse(JSON.stringify(final.cart));
+});
+assert.deepEqual(attemptedModels, [MODEL + ":generateContent", FALLBACK_MODEL + ":generateContent"]);
+assert.deepEqual(await recovered.json(), { cart: final.cart, model: FALLBACK_MODEL });
 
 const database = new DatabaseSync(":memory:");
 database.exec(readFileSync(new URL("../drizzle/0000_gemini_daily_usage.sql", import.meta.url), "utf8"));
