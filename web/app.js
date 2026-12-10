@@ -240,7 +240,7 @@ byId("live-form").addEventListener("submit", async (event) => {
     });
     const data = await response.json();
     if (!response.ok) {
-      if (!key && [401, 429, 503].includes(response.status)) {
+      if (!key && [401, 429].includes(response.status)) {
         keyField.closest("details").open = true;
         keyField.focus();
       }
