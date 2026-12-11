@@ -16,7 +16,15 @@ Open the demo and tap **Next message** twice. In the first sample, sugar leaves 
 
 *Mobile screenshot from the first release.*
 
-For a new order, open **Use my order**, type, paste, or dictate the first message with Wispr Flow, then use **Add message** for corrections and replies. **Build cart** sends the messages in order. An optional **Delivery note** appears separately in the final cart and its JSON download. When the shared demo is available, reviewers can run live Gemini without a key. The shared demo allows 25 requests per day and resets at 00:00 UTC. Reviewers can also use their own Gemini key. Live parsing uses `gemini-3.1-flash-lite` with JSON Schema output and falls back to `gemini-3.5-flash-lite` if Gemini returns HTTP 503. [Get a Gemini API key in Google AI Studio](https://aistudio.google.com/apikey)
+### Try a correction with live Gemini
+
+1. Open **Use my order**. Type, paste, or dictate `నాకు 2 kg rice కావాలి.` with Wispr Flow.
+2. Tap **Add message** and enter `Actually, make it 3 kg.`
+3. Tap **Build cart**. The expected result is one rice item with a quantity of 3 kg. Add any delivery instructions in **Delivery note** to keep them separate from the order in the cart and its JSON download.
+
+If the form says the shared Gemini demo is available, leave the API key field blank. The shared demo allows 25 requests per day and resets at 00:00 UTC. If shared access is unavailable, open **Enter a Gemini API key** to use your own key, or switch back to **Try a sample**. [Get a Gemini API key in Google AI Studio](https://aistudio.google.com/apikey)
+
+Live parsing uses `gemini-3.1-flash-lite` with JSON Schema output and falls back to `gemini-3.5-flash-lite` if Gemini returns HTTP 503.
 
 To enable shared access on ChatGPT Sites, save `GEMINI_API_KEY` as a Site secret and publish. The D1 database stores only a date and request count for the shared limit. [Manage Site secrets](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites)
 
