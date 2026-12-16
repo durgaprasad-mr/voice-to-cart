@@ -158,6 +158,26 @@ const orderMessages = byId("order-messages");
 const maxOrderLength = byId("draft").maxLength || 4000;
 let nextMessageId = 2;
 
+function orderTranscript() {
+  return Array.from(orderMessages.querySelectorAll("textarea"), (field) => field.value.trim())
+    .filter(Boolean).join("\n\n");
+}
+
+function updateOrderLength() {
+  const remaining = maxOrderLength - orderTranscript().length;
+  const count = byId("order-length");
+  const amount = Math.abs(remaining).toLocaleString();
+  const unit = Math.abs(remaining) === 1 ? "character" : "characters";
+  count.textContent = remaining < 0
+    ? `Remove ${amount} ${unit} to build the cart.`
+    : `${amount} ${unit} remaining across all messages.`;
+  count.classList.toggle("over-limit", remaining < 0);
+  byId("submit-live").disabled = byId("order-fields").disabled || remaining < 0;
+}
+
+orderMessages.addEventListener("input", updateOrderLength);
+updateOrderLength();
+
 function markCartOutdated() {
   const result = byId("live-result");
   if (!result.querySelector(".cart-panel")) return;
@@ -180,6 +200,7 @@ byId("add-message").addEventListener("click", () => {
   const field = node("textarea");
   field.id = "draft-" + nextMessageId++;
   field.rows = 3;
+  field.setAttribute("aria-describedby", "order-length");
   field.maxLength = maxOrderLength;
   field.placeholder = "Wait, make the rice 3 kg…";
   const label = node("label", "", "Customer message " + position);
@@ -190,6 +211,7 @@ byId("add-message").addEventListener("click", () => {
   remove.addEventListener("click", () => {
     const previous = row.previousElementSibling.querySelector("textarea");
     row.remove();
+    updateOrderLength();
     for (const [index, message] of Array.from(orderMessages.children).entries()) {
       message.querySelector("label").textContent = "Customer message " + (index + 1);
       message.querySelector(".remove-message")?.setAttribute("aria-label", "Remove message " + (index + 1));
@@ -209,8 +231,7 @@ byId("live-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const submit = byId("submit-live");
   if (submit.disabled) return;
-  const transcript = Array.from(orderMessages.querySelectorAll("textarea"), (field) => field.value.trim())
-    .filter(Boolean).join("\n\n");
+  const transcript = orderTranscript();
   const keyField = byId("api-key");
   const key = keyField.value.trim();
   const status = byId("live-status");
@@ -254,7 +275,7 @@ byId("live-form").addEventListener("submit", async (event) => {
     previousCart.lastChild.textContent = "No cart was generated for this request.";
   } finally {
     orderFields.disabled = false;
-    submit.disabled = false;
+    updateOrderLength();
   }
 });
 
