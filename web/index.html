@@ -59,9 +59,10 @@
               <div id="order-messages" class="order-messages">
                 <div class="order-message">
                   <div class="order-message-header"><label for="draft">Customer message 1</label></div>
-                  <textarea id="draft" maxlength="4000" rows="4" required placeholder="నాకు 2 kg rice కావాలి."></textarea>
+                  <textarea id="draft" aria-describedby="order-length" maxlength="4000" rows="4" required placeholder="నాకు 2 kg rice కావాలి."></textarea>
                 </div>
               </div>
+              <p id="order-length" class="order-length"></p>
               <button class="button secondary" id="add-message" type="button">Add message</button>
               <label for="customer-message">Delivery note (optional)</label>
               <textarea id="customer-message" maxlength="1000" rows="2" placeholder="Please deliver after 6 PM."></textarea>
