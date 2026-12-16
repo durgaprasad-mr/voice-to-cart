@@ -162,6 +162,8 @@ main { padding: 20px 24px 24px; }
 .live-form textarea, .live-form input { width: 100%; border: 1px solid #ccd9cc; border-radius: 10px; background: #f6f9f3; color: var(--ink); padding: 10px 12px; font-size: 1rem; }
 .live-form textarea { resize: vertical; line-height: 1.5; }
 .order-fields { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.order-length { margin: 4px 0 8px; color: var(--muted); font-size: .86rem; }
+.order-length.over-limit { color: #794735; font-weight: 600; }
 .order-messages { display: grid; gap: 8px; }
 .order-message-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .order-message-header label { margin: 0; }
