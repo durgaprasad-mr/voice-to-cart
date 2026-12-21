@@ -26,11 +26,15 @@ jobs:
         with:
           python-version: "3.10"
       - name: Install validation dependencies
-        run: python -m pip install "pydantic>=2.10,<3"
+        run: python -m pip install "pydantic>=2.10,<3" "pytest>=8,<10"
       - name: Validate CSV and generate JSONL splits
         run: python src/prepare_data.py
       - name: Verify benchmark scoring on known outputs
         run: python -m eval.benchmark --check-gold
+      - name: Run unit tests (schema, grounding, scoring)
+        run: python -m pytest tests -q
+      - name: Measure grounding on the reviewed dataset
+        run: python -m eval.grounding_eval
       - name: Set up Node.js 24
         uses: actions/setup-node@v6
         with:
