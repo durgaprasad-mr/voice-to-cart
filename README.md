@@ -6,8 +6,6 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B)
 ![MIT license](https://img.shields.io/badge/license-MIT-555555)
 
-[Open the live Kirana Order Desk](https://kirana-order-desk.grassyroot1024.chatgpt.site/)
-
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/durgaprasad-mr/voice-to-cart?quickstart=1)
 
 Turns Telugu–English kirana voice orders into structured carts — tracking quantity changes, cancellations, and clarifying questions.
@@ -27,6 +25,16 @@ downloaded as JSON.
 ## How it works
 
 ![How it works: speak the order, parse corrections and cancellations, review the reconciled cart, confirm and download](docs/how-it-works.gif)
+
+### Realtime working demo
+
+Raw screen recording of the running web desk: the sample order replays
+message by message — sugar is removed, onions are added, rice is revised
+from 2 kg to 3 kg, and the missing coriander quantity becomes a question.
+
+![Realtime demo: order messages replay and the cart updates with corrections](docs/live-demo.gif)
+
+![Raw screenshot of the completed order with the confirmed cart](docs/live-demo.png)
 
 1. **Speak** — dictate with Wispr Flow or type each customer message.
 2. **Parse** — Gemini reads the full transcript with a JSON Schema
