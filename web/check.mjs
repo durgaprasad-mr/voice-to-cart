@@ -64,7 +64,7 @@ const database = new DatabaseSync(":memory:");
 database.exec(readFileSync(new URL("../drizzle/0000_gemini_daily_usage.sql", import.meta.url), "utf8"));
 const shared = {
   GEMINI_API_KEY: "shared_test_key",
-  DB: { prepare: (sql) => ({ bind: (...values) => ({ first: () => database.prepare(sql).get(...values) }) }) },
+  DB: { prepare: (sql) => ({ bind: (...values) => ({ first: () => database.prepare(sql).get(...values), run: () => database.prepare(sql).run(...values) }) }) },
 };
 let sharedCalls = 0;
 const sharedUpstream = async (_url, options) => {
@@ -94,4 +94,18 @@ assert.deepEqual(await (await site.fetch(config, { GEMINI_API_KEY: shared.GEMINI
 const padded = { "    GEMINI_API_KEY": shared.GEMINI_API_KEY, DB: shared.DB };
 assert.deepEqual(await (await site.fetch(config, padded)).json(), { publicDemo: true });
 assert.equal((await reconcileRequest(request("3 kg rice"), sharedUpstream, padded)).status, 200);
-console.log("Verified four order replays, Gemini schema handling, and the shared daily limit.");
+// Duplicate rows for one item collapse to the latest revision, not a sum.
+assert.deepEqual(validateCart({ items: [
+  { name: "Basmati rice", quantity: 2, unit: "kg" },
+  { name: " basmati  rice ", quantity: 3, unit: "kg" },
+  { name: "Onions", quantity: 1, unit: "kg" },
+], clarification_questions: [] }).items, [
+  { name: "basmati  rice", quantity: 3, unit: "kg" },
+  { name: "Onions", quantity: 1, unit: "kg" },
+]);
+// A failed shared-demo call gives its reserved daily slot back.
+const reservedBefore = database.prepare("SELECT requests FROM gemini_daily_usage").get().requests;
+assert.equal((await reconcileRequest(request("3 kg rice"), async () => new Response(null, { status: 503 }), shared)).status, 503);
+assert.equal((await reconcileRequest(request("3 kg rice"), async () => modelResponse('{"items":[]}'), shared)).status, 502);
+assert.equal(database.prepare("SELECT requests FROM gemini_daily_usage").get().requests, reservedBefore);
+console.log("Verified four order replays, Gemini schema handling, duplicate collapse, and the shared daily limit with quota refund on failure.");

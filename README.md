@@ -1,12 +1,79 @@
 # Kirana Order Reconciler
 
+![Telugu–English orders](https://img.shields.io/badge/orders-Telugu%E2%80%93English-1F7A4D)
+![Gemini structured output](https://img.shields.io/badge/Gemini-structured%20output-4285F4)
+![Cart reconciliation](https://img.shields.io/badge/cart-reconciliation-F2A93B)
+![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B)
+![MIT license](https://img.shields.io/badge/license-MIT-555555)
+
 [Open the live Kirana Order Desk](https://kirana-order-desk.grassyroot1024.chatgpt.site/)
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/durgaprasad-mr/voice-to-cart?quickstart=1)
 
-Reconcile Telugu–English grocery orders into structured carts. The parser applies changes and cancellations and asks clarifying questions when the customer leaves details unresolved.
+Turns Telugu–English kirana voice orders into structured carts — tracking quantity changes, cancellations, and clarifying questions.
 
 > **Built for the Scaler × Wispr Flow India Runs on Voice hackathon.**
+
+## What it does
+
+A customer speaks or types an order the way people actually order from a
+kirana shop: mixed Telugu and English, then corrections — "make it 3 kg",
+"sugar vaddu" (no sugar), "add coriander" with no quantity. This project
+reconciles that whole conversation into one clean cart: the latest quantity
+wins, cancelled items leave, and anything unresolved becomes a clarifying
+question for the customer instead of a guessed item. The final cart can be
+downloaded as JSON.
+
+## How it works
+
+![How it works: speak the order, parse corrections and cancellations, review the reconciled cart, confirm and download](docs/how-it-works.gif)
+
+1. **Speak** — dictate with Wispr Flow or type each customer message.
+2. **Parse** — Gemini reads the full transcript with a JSON Schema
+   (structured output), applying revisions and cancellations in order.
+   If the default model returns HTTP 503, the request retries once on a
+   fallback model, in both the web desk and the Streamlit app.
+3. **Cart** — validated items only; duplicate rows for one item collapse
+   to the latest revision, and unresolved details become questions.
+4. **Confirm** — review the cart and questions, then download the JSON.
+
+Sample orders replay without any credentials. Live parsing uses your own
+Gemini API key, or a shared demo allowance of 25 requests per day; a failed
+shared-demo call gives its slot back instead of burning the quota.
+
+## Quickstart
+
+Web desk checks and bundle (Node.js 24):
+
+```bash
+npm --prefix web run check   # order replays, schema handling, daily limit
+npm --prefix web run build   # bundles the desk into dist/server/
+```
+
+Streamlit app (Python 3.10+):
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m streamlit run src/app.py
+```
+
+Reviewed examples work without a key. For live parsing, enter a Gemini API
+key in the app or set `GEMINI_API_KEY`.
+
+## Limitations
+
+- Live parsing needs Gemini: your own API key, or the shared demo's
+  25-requests-per-day allowance. Transcripts you parse live are sent to
+  Gemini; sample orders and reviewed examples stay local.
+- The parser only confirms quantities and units the transcript supports.
+  Anything ambiguous is left out of the cart and asked about, so a vague
+  order produces questions, not a complete cart.
+- The reviewed dataset is small and synthetic (117 transcripts), and the
+  measured Qwen2.5-0.5B baseline scored 0 exact carts on the 17-example
+  holdout — the QLoRA path is an experiment, not the production parser.
+- This builds the cart only: no pricing, inventory, payment, or delivery.
 
 ## Try the app
 
@@ -28,16 +95,7 @@ Live parsing uses `gemini-3.1-flash-lite` with JSON Schema output and falls back
 
 To enable shared access on ChatGPT Sites, save `GEMINI_API_KEY` as a Site secret and publish. The D1 database stores only a date and request count for the shared limit. [Manage Site secrets](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites)
 
-The Codespaces badge starts the Streamlit implementation on port 8501. In VS Code, open **Ports → 8501 → Open in Browser**. Streamlit also defaults to `gemini-3.1-flash-lite`. Set `GEMINI_MODEL` to override it.
-
-To run locally on Python 3.10 or later:
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m streamlit run src/app.py
-```
+The Codespaces badge starts the Streamlit implementation on port 8501. In VS Code, open **Ports → 8501 → Open in Browser**. Streamlit also defaults to `gemini-3.1-flash-lite` and falls back to `gemini-3.5-flash-lite` on HTTP 503, like the web desk. Set `GEMINI_MODEL` to override it (an override is used as-is, without the fallback).
 
 <details>
 <summary>Deploy the Streamlit implementation</summary>
@@ -89,3 +147,8 @@ To benchmark on GitHub Actions, publish the trained adapter to a public Hugging 
 | `train/finetune_lora.py` | CUDA QLoRA training |
 | `eval/benchmark.py` | Held-out base versus adapter evaluation |
 | `.github/workflows/ci.yml` | Automatic validation and optional model benchmark |
+
+## Contributing and license
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks to run and where new
+samples and dataset rows belong. Released under the [MIT License](LICENSE).

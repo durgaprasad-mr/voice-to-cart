@@ -154,5 +154,11 @@ export function validateCart(cart) {
   ) {
     throw new Error("Invalid cart response.");
   }
-  return cart;
+  // Collapse duplicate item names, keeping the latest revision: a parser
+  // can emit both the original and corrected row for one item, and the
+  // correction is the final quantity (not a sum, not two rows).
+  const byName = new Map();
+  for (const row of cart.items) byName.set(row.name.trim().replace(/\s+/g, " ").toLowerCase(),
+    { ...row, name: row.name.trim(), unit: row.unit.trim() });
+  return { ...cart, items: [...byName.values()] };
 }

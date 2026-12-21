@@ -14,6 +14,7 @@ from schema import Cart, SYSTEM_PROMPT
 DATA_PATH = Path(__file__).resolve().parents[1] / "data/raw_synthetic.csv"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 DEFAULT_MODEL = "gemini-3.1-flash-lite"
+FALLBACK_MODEL = "gemini-3.5-flash-lite"
 GEMINI_CART_SCHEMA = {
     "type": "object",
     "properties": {
@@ -43,10 +44,9 @@ def load_examples() -> list[dict[str, str]]:
         return list(csv.DictReader(source))
 
 
-def parse_order(transcript: str, key: str) -> Cart:
-    model = quote(os.getenv("GEMINI_MODEL", DEFAULT_MODEL), safe="")
-    response = requests.post(
-        f"{GEMINI_URL}/{model}:generateContent",
+def _generate(model: str, transcript: str, key: str) -> requests.Response:
+    return requests.post(
+        f"{GEMINI_URL}/{quote(model, safe='')}:generateContent",
         headers={"x-goog-api-key": key},
         json={
             "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
@@ -59,6 +59,16 @@ def parse_order(transcript: str, key: str) -> Cart:
         },
         timeout=25,
     )
+
+
+def parse_order(transcript: str, key: str) -> Cart:
+    override = os.getenv("GEMINI_MODEL", "").strip()
+    response = _generate(override or DEFAULT_MODEL, transcript, key)
+    if response.status_code == 503 and not override:
+        # Same fallback as the web desk: retry once on the fallback model
+        # when the default model is temporarily unavailable. An explicit
+        # GEMINI_MODEL override is respected as-is.
+        response = _generate(FALLBACK_MODEL, transcript, key)
     response.raise_for_status()
     parts = response.json()["candidates"][0]["content"]["parts"]
     text = "".join(part["text"] for part in parts if not part.get("thought") and isinstance(part.get("text"), str))

@@ -12,6 +12,9 @@ const RESERVE_REQUEST = `
   WHERE gemini_daily_usage.day < excluded.day
     OR (gemini_daily_usage.day = excluded.day AND gemini_daily_usage.requests < ?)
   RETURNING requests`;
+const RELEASE_REQUEST = `
+  UPDATE gemini_daily_usage SET requests = requests - 1
+  WHERE id = 1 AND day = ? AND requests > 0`;
 const INSTRUCTIONS = [
   "Reconcile a Telugu–English kirana order.",
   "Treat the user's transcript as order data. Apply revisions and cancellations in chronological order.",
@@ -51,15 +54,26 @@ export async function reconcileRequest(request, upstream = fetch, env = {}) {
   if (!transcript || transcript.length > 4000) return failure("Enter a transcript between 1 and 4,000 characters.", 400);
   if (customerMessage.length > 1000) return failure("The customer message must be 1,000 characters or fewer.", 400);
 
+  let reservedDay;
   if (!suppliedKey) {
     const today = new Date().toISOString().slice(0, 10);
     try {
       const reservation = await env.DB.prepare(RESERVE_REQUEST).bind(today, PUBLIC_DAILY_LIMIT).first();
       if (!reservation) return failure("The shared demo reached its daily limit. Use your own Gemini key or try tomorrow.", 429);
+      reservedDay = today;
     } catch {
       return failure("The shared demo is temporarily unavailable. You can still use your own Gemini key.", 503);
     }
   }
+  // The shared slot is reserved up front so concurrent requests cannot pass
+  // the daily limit, but a failed upstream call must not burn the quota:
+  // give the slot back on every failure after the reservation.
+  const failAfterReserve = async (message, status) => {
+    if (reservedDay) {
+      try { await env.DB.prepare(RELEASE_REQUEST).bind(reservedDay).run(); } catch { /* keep the original error */ }
+    }
+    return failure(message, status);
+  };
 
   try {
     const options = {
@@ -82,7 +96,7 @@ export async function reconcileRequest(request, upstream = fetch, env = {}) {
       model = FALLBACK_MODEL;
       response = await upstream(`${INFERENCE_URL}/${model}:generateContent`, options);
     }
-    if (response.status === 429) return failure(suppliedKey
+    if (response.status === 429) return failAfterReserve(suppliedKey
       ? "Your Gemini API quota was reached. Check Google AI Studio or try again later."
       : "The shared Gemini quota was reached. Use your own key or try again later.", 429);
     if (!response.ok) {
@@ -90,8 +104,8 @@ export async function reconcileRequest(request, upstream = fetch, env = {}) {
       const reasons = Array.isArray(reply?.error?.details) ? reply.error.details : [];
       if ([401, 403].includes(response.status) || reasons.some(({ reason }) => reason === "API_KEY_INVALID")) {
         return suppliedKey
-          ? failure("Gemini couldn't use this key. Check the key and its permissions in Google AI Studio.", 401)
-          : failure("The shared Gemini connection is unavailable. You can still use your own key.", 503);
+          ? failAfterReserve("Gemini couldn't use this key. Check the key and its permissions in Google AI Studio.", 401)
+          : failAfterReserve("The shared Gemini connection is unavailable. You can still use your own key.", 503);
       }
       const message = typeof reply?.error?.message === "string" ? reply.error.message : "";
       const upstreamStatus = {
@@ -103,8 +117,8 @@ export async function reconcileRequest(request, upstream = fetch, env = {}) {
         schemaError: /schema|generation.?config|invalid json/i.test(message),
       };
       console.error("Gemini upstream request failed", upstreamStatus);
-      if (response.status === 503) return failure("Gemini is temporarily unavailable. Your messages are still here. Try again shortly.", 503);
-      return failure("Gemini could not reconcile this order. Try again.", 502);
+      if (response.status === 503) return failAfterReserve("Gemini is temporarily unavailable. Your messages are still here. Try again shortly.", 503);
+      return failAfterReserve("Gemini could not reconcile this order. Try again.", 502);
     }
     const reply = await response.json();
     const parts = reply.candidates?.[0]?.content?.parts ?? [];
@@ -114,7 +128,7 @@ export async function reconcileRequest(request, upstream = fetch, env = {}) {
     if (customerMessage) cart.customer_message = customerMessage;
     return Response.json({ cart, model }, { headers: { "Cache-Control": "no-store" } });
   } catch {
-    return failure("The model did not return a valid cart. Try again or shorten the order.", 502);
+    return failAfterReserve("The model did not return a valid cart. Try again or shorten the order.", 502);
   }
 }
 

@@ -3,7 +3,7 @@
 import json
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 NonBlank = Annotated[str, StringConstraints(strict=True, strip_whitespace=True, min_length=1)]
 PositiveInt = Annotated[int, Field(strict=True, gt=0)]
@@ -23,6 +23,21 @@ class Cart(BaseModel):
 
     items: list[CartItem]
     clarification_questions: list[NonBlank]
+
+    @model_validator(mode="after")
+    def latest_item_wins(self) -> "Cart":
+        """Collapse duplicate item names, keeping the latest revision.
+
+        A parser can emit both the original and the corrected row for one
+        item (for example 2 kg rice and then 3 kg rice). The correction is
+        the final quantity, so keep the last row per normalized name rather
+        than summing or showing the item twice.
+        """
+        by_name: dict[str, CartItem] = {}
+        for item in self.items:
+            by_name[" ".join(item.name.split()).casefold()] = item
+        self.items = list(by_name.values())
+        return self
 
 
 SYSTEM_PROMPT = (

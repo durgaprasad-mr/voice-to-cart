@@ -1,1 +1,10 @@
-{"private":true,"type":"module"}
+{
+  "name": "kirana-order-desk-web",
+  "private": true,
+  "type": "module",
+  "description": "Reviewer desk and Gemini endpoint for Telugu–English kirana voice orders.",
+  "scripts": {
+    "check": "node check.mjs",
+    "build": "node build.mjs"
+  }
+}
