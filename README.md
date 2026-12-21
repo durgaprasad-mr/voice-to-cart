@@ -6,6 +6,8 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B)
 ![MIT license](https://img.shields.io/badge/license-MIT-555555)
 
+[Open the live Kirana Order Desk](https://voice-to-cart-ruben-6661.vercel.app/) — sample orders and evidence need no key; live parsing uses your own Gemini API key.
+
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/durgaprasad-mr/voice-to-cart?quickstart=1)
 
 Turns Telugu–English kirana voice orders into structured carts — tracking quantity changes, cancellations, and clarifying questions.
