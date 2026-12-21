@@ -1,0 +1,13 @@
+{
+  "transcripts": 117,
+  "gold_items": 261,
+  "gold_items_kept": 261,
+  "gold_items_kept_rate": 1.0,
+  "corrupted_quantities": 261,
+  "corrupted_quantity_detected": 261,
+  "corrupted_quantity_detection_rate": 1.0,
+  "invented_items": 117,
+  "invented_item_detected": 117,
+  "invented_item_detection_rate": 1.0,
+  "median_grounding_ms_per_cart": 0.036
+}

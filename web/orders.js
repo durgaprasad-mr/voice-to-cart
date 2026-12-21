@@ -162,3 +162,95 @@ export function validateCart(cart) {
     { ...row, name: row.name.trim(), unit: row.unit.trim() });
   return { ...cart, items: [...byName.values()] };
 }
+
+// --- Grounding: mirror of src/grounding.py, tested against the same
+// eval/grounding_cases.json vectors in web/check.mjs. A quantity the
+// transcript does not support (digit, word number, fraction, or a
+// mass/volume restatement such as 500 g for 0.5 kg) is not trusted:
+// the item leaves the cart and becomes a clarifying question.
+const UNIT_ALIASES = {
+  kilograms: "kg", kilogram: "kg", kilos: "kg", kilo: "kg",
+  grams: "g", gram: "g", gms: "g", gm: "g",
+  litres: "l", litre: "l", liters: "l", liter: "l",
+  millilitres: "ml", millilitre: "ml", milliliters: "ml", milliliter: "ml",
+  pieces: "piece", pcs: "piece", pc: "piece", count: "piece",
+  packets: "packet", packs: "packet", pack: "packet",
+  bottles: "bottle", jars: "jar", bunches: "bunch",
+  heads: "head", cans: "can", boxes: "box", bags: "bag",
+};
+const CONVERTIBLE = { kg: 1000, g: 0.001, l: 1000, ml: 0.001 };
+const WORD_NUMBERS = {
+  half: 0.5, quarter: 0.25, one: 1, two: 2, three: 3, four: 4, five: 5,
+  six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+  dozen: 12, fifteen: 15, twenty: 20, fifty: 50, hundred: 100,
+  ara: 0.5, okati: 1, rendu: 2, moodu: 3, nalugu: 4, aidu: 5, aaru: 6,
+  edu: 7, enimidi: 8, tommidi: 9, padi: 10, padhi: 10, iravai: 20,
+  muppai: 30, nalabhai: 40, yabhai: 50, vandha: 100, vanda: 100,
+};
+
+export const canonicalUnit = (unit) => {
+  const lowered = unit.trim().replace(/\s+/g, " ").toLowerCase();
+  return UNIT_ALIASES[lowered] ?? lowered;
+};
+
+export function supportedQuantities(transcript) {
+  const text = transcript.toLowerCase();
+  const values = new Set();
+  for (const match of text.matchAll(/\d+(?:\.\d+)?/g)) values.add(Number(match[0]));
+  for (const match of text.matchAll(/(\d+)\s*\/\s*(\d+)/g)) {
+    if (Number(match[2])) values.add(Number(match[1]) / Number(match[2]));
+  }
+  for (const word of text.match(/[a-z]+/g) ?? []) {
+    if (word in WORD_NUMBERS) values.add(WORD_NUMBERS[word]);
+  }
+  return values;
+}
+
+export function normalizeCart(cart) {
+  const items = cart.items.map((row) => ({
+    name: row.name.trim().replace(/\s+/g, " "),
+    quantity: Number.isInteger(row.quantity) ? row.quantity : row.quantity,
+    unit: canonicalUnit(row.unit),
+  }));
+  const seen = new Set();
+  const questions = [];
+  for (const question of cart.clarification_questions) {
+    const key = question.trim().replace(/\s+/g, " ").toLowerCase();
+    if (!seen.has(key)) { seen.add(key); questions.push(question.trim()); }
+  }
+  return validateCart({ items, clarification_questions: questions });
+}
+
+export function groundCart(cart, transcript) {
+  const normalized = normalizeCart(cart);
+  const supported = supportedQuantities(transcript);
+  const kept = [];
+  const removed = [];
+  for (const row of normalized.items) {
+    const factor = CONVERTIBLE[row.unit];
+    const ok = supported.has(row.quantity) ||
+      (factor !== undefined && supported.has(row.quantity * factor));
+    (ok ? kept : removed).push(row);
+  }
+  const questions = [...normalized.clarification_questions];
+  for (const row of removed) {
+    const question = `How much ${row.name} should I add, and in what unit?`;
+    if (!questions.some((q) => q.toLowerCase() === question.toLowerCase())) {
+      questions.push(question);
+    }
+  }
+  return { cart: { items: kept, clarification_questions: questions }, removed };
+}
+
+export function extractJson(text) {
+  let stripped = text.trim();
+  if (stripped.startsWith("```")) {
+    stripped = stripped.replace(/^```(?:json)?\s*/, "").replace(/\s*```$/, "");
+  }
+  const start = stripped.indexOf("{");
+  const end = stripped.lastIndexOf("}");
+  if (start === -1 || end < start) throw new Error("No JSON object in model output.");
+  const candidate = stripped.slice(start, end + 1);
+  JSON.parse(candidate);
+  return candidate;
+}

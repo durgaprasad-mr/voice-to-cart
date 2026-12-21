@@ -9,6 +9,7 @@ import requests
 import streamlit as st
 from pydantic import ValidationError
 
+from grounding import extract_json, ground_cart
 from schema import Cart, SYSTEM_PROMPT
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data/raw_synthetic.csv"
@@ -64,15 +65,19 @@ def _generate(model: str, transcript: str, key: str) -> requests.Response:
 def parse_order(transcript: str, key: str) -> Cart:
     override = os.getenv("GEMINI_MODEL", "").strip()
     response = _generate(override or DEFAULT_MODEL, transcript, key)
-    if response.status_code == 503 and not override:
+    if response.status_code >= 500 and not override:
         # Same fallback as the web desk: retry once on the fallback model
-        # when the default model is temporarily unavailable. An explicit
-        # GEMINI_MODEL override is respected as-is.
+        # when the default model is temporarily unavailable (any 5xx, not
+        # just 503). An explicit GEMINI_MODEL override is respected as-is.
         response = _generate(FALLBACK_MODEL, transcript, key)
     response.raise_for_status()
     parts = response.json()["candidates"][0]["content"]["parts"]
     text = "".join(part["text"] for part in parts if not part.get("thought") and isinstance(part.get("text"), str))
-    return Cart.model_validate_json(text)
+    cart = Cart.model_validate_json(extract_json(text))
+    # Never show a quantity the customer did not say: unsupported items
+    # become clarification questions instead of cart rows.
+    grounded, _removed = ground_cart(cart, transcript)
+    return grounded
 
 
 def show_cart(cart: Cart, *, key: str) -> None:

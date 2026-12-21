@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { applyTurns, cartSchema, scenarios, validateCart } from "./orders.js";
+import { applyTurns, cartSchema, extractJson, groundCart, scenarios, validateCart } from "./orders.js";
 import { FALLBACK_MODEL, makeSite, MODEL, PUBLIC_DAILY_LIMIT, reconcileRequest } from "./worker.mjs";
 
 const [rice, fish, okra, bulk] = scenarios;
@@ -30,12 +30,12 @@ const modelResponse = (text) => Response.json({ candidates: [{ content: { parts:
   { text },
 ] } }] });
 const expectedCart = { ...final.cart, customer_message: "Please deliver after 6 PM." };
-const good = await reconcileRequest(request("నాకు బాస్మతి rice కావాలి", "test_key", "Please deliver after 6 PM."), async (url, options) => {
+const good = await reconcileRequest(request("నాకు 3 kg బాస్మతి rice, 1 kg onions కావాలి", "test_key", "Please deliver after 6 PM."), async (url, options) => {
   const body = JSON.parse(options.body);
   assert.equal(new URL(url).hostname, "generativelanguage.googleapis.com");
   assert.equal(new URL(url).pathname, "/v1beta/models/" + MODEL + ":generateContent");
   assert.equal(options.headers["x-goog-api-key"], "test_key");
-  assert.equal(body.contents[0].parts[0].text, "నాకు బాస్మతి rice కావాలి");
+  assert.equal(body.contents[0].parts[0].text, "నాకు 3 kg బాస్మతి rice, 1 kg onions కావాలి");
   assert.equal(body.contents[0].parts.length, 1);
   assert.equal(body.generationConfig.responseMimeType, "application/json");
   assert.deepEqual(body.generationConfig.responseJsonSchema, cartSchema);
@@ -53,7 +53,7 @@ assert.equal(invalidKey.status, 401);
 const limited = await reconcileRequest(request("test", "test_key"), async () => new Response(null, { status: 429 }));
 assert.equal(limited.status, 429);
 const attemptedModels = [];
-const recovered = await reconcileRequest(request("test", "test_key"), async (url) => {
+const recovered = await reconcileRequest(request("3 kg rice, 1 kg onions", "test_key"), async (url) => {
   attemptedModels.push(new URL(url).pathname.split("/").at(-1));
   return attemptedModels.length === 1 ? new Response(null, { status: 503 }) : modelResponse(JSON.stringify(final.cart));
 });
@@ -78,7 +78,7 @@ const responses = await Promise.all(Array.from({ length: PUBLIC_DAILY_LIMIT + 2 
 assert.equal(responses.filter(({ status }) => status === 200).length, PUBLIC_DAILY_LIMIT);
 assert.equal(responses.filter(({ status }) => status === 429).length, 2);
 assert.equal(sharedCalls, PUBLIC_DAILY_LIMIT);
-assert.equal((await reconcileRequest(request("test", "personal_key"), async (_url, options) => {
+assert.equal((await reconcileRequest(request("3 kg rice, 1 kg onions", "personal_key"), async (_url, options) => {
   assert.equal(options.headers["x-goog-api-key"], "personal_key");
   return modelResponse(JSON.stringify(final.cart));
 }, shared)).status, 200);
@@ -109,3 +109,35 @@ assert.equal((await reconcileRequest(request("3 kg rice"), async () => new Respo
 assert.equal((await reconcileRequest(request("3 kg rice"), async () => modelResponse('{"items":[]}'), shared)).status, 502);
 assert.equal(database.prepare("SELECT requests FROM gemini_daily_usage").get().requests, reservedBefore);
 console.log("Verified four order replays, Gemini schema handling, duplicate collapse, and the shared daily limit with quota refund on failure.");
+
+// Shared grounding vectors: the same cases tests/test_grounding.py runs.
+const groundingCases = JSON.parse(
+  readFileSync(new URL("../eval/grounding_cases.json", import.meta.url), "utf8"));
+for (const testCase of groundingCases) {
+  const { cart } = groundCart(testCase.cart, testCase.transcript);
+  assert.deepEqual(cart.items, testCase.expected_items, testCase.name);
+  assert.deepEqual(cart.clarification_questions, testCase.expected_questions, testCase.name);
+}
+// Model output wrapped in fences or prose still parses.
+assert.deepEqual(JSON.parse(extractJson('```json\n{"items":[]}\n```')), { items: [] });
+assert.deepEqual(JSON.parse(extractJson('Cart: {"items":[]} done')), { items: [] });
+assert.throws(() => extractJson("no cart here"));
+// Any 5xx from the default model falls back, not only 503.
+const fallbackModels = [];
+const recovered500 = await reconcileRequest(request("3 kg rice, 1 kg onions", "test_key"), async (url) => {
+  fallbackModels.push(new URL(url).pathname.split("/").at(-1));
+  return fallbackModels.length === 1 ? new Response(null, { status: 500 }) : modelResponse(JSON.stringify(final.cart));
+});
+assert.equal(recovered500.status, 200);
+assert.deepEqual(fallbackModels, [MODEL + ":generateContent", FALLBACK_MODEL + ":generateContent"]);
+// A hallucinated quantity is turned into a question end to end.
+const hallucinated = await reconcileRequest(request("rice kavali, 1 kg onions", "test_key"), async () =>
+  modelResponse(JSON.stringify({ items: [
+    { name: "Basmati rice", quantity: 5, unit: "kg" },
+    { name: "Onions", quantity: 1, unit: "kg" },
+  ], clarification_questions: [] })));
+assert.deepEqual((await hallucinated.json()).cart, {
+  items: [{ name: "Onions", quantity: 1, unit: "kg" }],
+  clarification_questions: ["How much Basmati rice should I add, and in what unit?"],
+});
+console.log("Verified grounding vectors, JSON extraction, 5xx fallback, and hallucinated-quantity handling.");

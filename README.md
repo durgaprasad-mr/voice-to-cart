@@ -26,9 +26,9 @@ downloaded as JSON.
 
 ![How it works: speak the order, parse corrections and cancellations, review the reconciled cart, confirm and download](docs/how-it-works.gif)
 
-### Realtime working demo
+### Recorded run
 
-Raw screen recording of the running web desk: the sample order replays
+Screen recording of the web desk running locally: the sample order replays
 message by message — sugar is removed, onions are added, rice is revised
 from 2 kg to 3 kg, and the missing coriander quantity becomes a question.
 
@@ -38,12 +38,20 @@ from 2 kg to 3 kg, and the missing coriander quantity becomes a question.
 
 1. **Speak** — dictate with Wispr Flow or type each customer message.
 2. **Parse** — Gemini reads the full transcript with a JSON Schema
-   (structured output), applying revisions and cancellations in order.
-   If the default model returns HTTP 503, the request retries once on a
-   fallback model, in both the web desk and the Streamlit app.
-3. **Cart** — validated items only; duplicate rows for one item collapse
-   to the latest revision, and unresolved details become questions.
-4. **Confirm** — review the cart and questions, then download the JSON.
+   (structured output) and a prompt with two worked examples, applying
+   revisions and cancellations in order. If the default model returns a
+   5xx error, the request retries once on a fallback model, in both the
+   web desk and the Streamlit app.
+3. **Ground** — a deterministic check (no model call) verifies every
+   quantity in the returned cart against the transcript. A quantity the
+   customer never said — as a digit, a word number, a fraction, or a
+   mass/volume restatement like 500 g for 0.5 kg — is not trusted: the
+   item leaves the cart and becomes a clarifying question. Unit
+   spellings canonicalise (`kilos` → `kg`, `liters` → `l`), duplicate
+   rows collapse to the latest revision, and duplicate questions merge.
+4. **Cart** — validated, grounded items only; unresolved details are
+   questions, not guesses.
+5. **Confirm** — review the cart and questions, then download the JSON.
 
 Sample orders replay without any credentials. Live parsing uses your own
 Gemini API key, or a shared demo allowance of 25 requests per day; a failed
@@ -70,6 +78,26 @@ python -m streamlit run src/app.py
 Reviewed examples work without a key. For live parsing, enter a Gemini API
 key in the app or set `GEMINI_API_KEY`.
 
+## Measured: grounding layer
+
+`python -m eval.grounding_eval` recomputes these offline from the
+117 reviewed transcripts — no model calls. Full output:
+[`eval/grounding_results.json`](eval/grounding_results.json).
+
+| Check | Result |
+| --- | --- |
+| Reviewed cart items kept (no false flags) | 261 / 261 |
+| Items with a deliberately corrupted quantity caught | 261 / 261 |
+| Invented items added to a cart caught | 117 / 117 |
+| Median grounding cost per cart | about 0.04 ms |
+
+Read the middle two rows for what they are: the corrupted quantities are
+unsupported by construction, so they verify the detector fires, not how
+often a real model hallucinates. The first row is the one that matters
+for trust — grounding never removes an item from a correct cart in this
+dataset. The Python and JavaScript implementations are tested against
+the same vectors in `eval/grounding_cases.json`.
+
 ## Limitations
 
 - Live parsing needs Gemini: your own API key, or the shared demo's
@@ -81,29 +109,44 @@ key in the app or set `GEMINI_API_KEY`.
 - The reviewed dataset is small and synthetic (117 transcripts), and the
   measured Qwen2.5-0.5B baseline scored 0 exact carts on the 17-example
   holdout — the QLoRA path is an experiment, not the production parser.
+- Grounding checks quantities, not item identity: if the model returns
+  the wrong item with a quantity the customer did say, grounding keeps
+  it. It is also deliberately lenient — a number mentioned for any reason
+  (a price, a phone number) can support a quantity — because a false
+  flag on a correct cart is worse than a missed hallucination here.
+  Quantities the customer implied but never stated ("the usual") become
+  questions.
 - This builds the cart only: no pricing, inventory, payment, or delivery.
 
-## Try the app
+## Run it
 
-Open the demo and tap **Next message** twice. In the first sample, sugar leaves the cart, rice changes to 3 kg, and the customer gets a question about coriander. You can download the final cart or pick another sample. Sample orders work without credentials. [Live reviewer demo](https://kirana-order-desk.grassyroot1024.chatgpt.site/)
+The Streamlit app above is the quickest way to try it: reviewed examples
+work without a key, and live parsing takes your own Gemini key. The
+`web/` desk is the same flow as a static page plus a worker endpoint
+(`npm --prefix web run build` bundles it for deployment); it is not
+hosted anywhere right now.
 
 <img src="docs/images/kirana-order-desk-mobile.jpg" width="360" alt="Mobile screenshot of the Kirana Order Desk with order metrics and four practice orders">
 
-*Mobile screenshot from the first release.*
+*Mobile screenshot of the web desk from the first release.*
 
 ### Try a correction with live Gemini
 
-1. Open **Use my order**. Type, paste, or dictate `నాకు 2 kg rice కావాలి.` with Wispr Flow.
-2. Tap **Add message** and enter `Actually, make it 3 kg.`
-3. Tap **Build cart**. The expected result is one rice item with a quantity of 3 kg. Add any delivery instructions in **Delivery note** to keep them separate from the order in the cart and its JSON download.
+In the Streamlit app's **Parse an order** tab, type or dictate
+`నాకు 2 kg rice కావాలి. Actually, make it 3 kg.` and parse it. The
+expected result is one rice item with a quantity of 3 kg. Then try
+deleting the quantities — `rice kavali` — and the cart stays empty with
+a clarifying question instead of a guessed amount.
+[Get a Gemini API key in Google AI Studio](https://aistudio.google.com/apikey)
 
-If the form says the shared Gemini demo is available, leave the API key field blank. The shared demo allows 25 requests per day and resets at 00:00 UTC. If shared access is unavailable, open **Enter a Gemini API key** to use your own key, or switch back to **Try a sample**. [Get a Gemini API key in Google AI Studio](https://aistudio.google.com/apikey)
+Live parsing uses `gemini-3.1-flash-lite` with JSON Schema output and
+falls back to `gemini-3.5-flash-lite` on any 5xx from the default model.
+The web worker also supports a shared demo allowance of 25 requests per
+day (resetting at 00:00 UTC) when deployed with a `GEMINI_API_KEY`
+secret and the D1 usage table in `drizzle/`; a failed shared call gives
+its slot back instead of burning the quota.
 
-Live parsing uses `gemini-3.1-flash-lite` with JSON Schema output and falls back to `gemini-3.5-flash-lite` if Gemini returns HTTP 503.
-
-To enable shared access on ChatGPT Sites, save `GEMINI_API_KEY` as a Site secret and publish. The D1 database stores only a date and request count for the shared limit. [Manage Site secrets](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites)
-
-The Codespaces badge starts the Streamlit implementation on port 8501. In VS Code, open **Ports → 8501 → Open in Browser**. Streamlit also defaults to `gemini-3.1-flash-lite` and falls back to `gemini-3.5-flash-lite` on HTTP 503, like the web desk. Set `GEMINI_MODEL` to override it (an override is used as-is, without the fallback).
+The Codespaces badge starts the Streamlit implementation on port 8501. In VS Code, open **Ports → 8501 → Open in Browser**. Streamlit also defaults to `gemini-3.1-flash-lite` and falls back to `gemini-3.5-flash-lite` on any 5xx, like the web desk. Set `GEMINI_MODEL` to override it (an override is used as-is, without the fallback).
 
 <details>
 <summary>Deploy the Streamlit implementation</summary>
@@ -122,11 +165,14 @@ Reviewed examples work without a key. For live parsing, viewers can enter their 
 ```bash
 python src/prepare_data.py
 python -m eval.benchmark --check-gold
+python -m eval.grounding_eval
+python -m pytest tests -q
+node web/check.mjs
 ```
 
-The original reviewed CSV has 117 synthetic transcripts and corresponding JSON carts. The preparation script validates both columns, rejects duplicate transcripts, and recreates a 100-example training split and a 17-example holdout using seed 42. Examples with identical reference carts or at least 90% transcript similarity stay in the same split. GitHub Actions runs validation and checks the benchmark scorer on fixture outputs on pushes and pull requests targeting `main`.
+The original reviewed CSV has 117 synthetic transcripts and corresponding JSON carts. The preparation script validates both columns, rejects duplicate transcripts, and recreates a 100-example training split and a 17-example holdout using seed 42. Examples with identical reference carts or at least 90% transcript similarity stay in the same split. GitHub Actions runs dataset validation, the benchmark scorer check, and the web checks on pushes and pull requests targeting `main`; run the grounding measurement and Python unit tests locally with the commands above.
 
-The measured Qwen2.5-0.5B-Instruct baseline produced 4 schema-valid outputs and 0 exact carts across the 17 holdout examples. To reproduce that run, install the training dependencies and run `python -m eval.benchmark --base-only --max-new-tokens 256`. [Measured baseline JSON](web/baseline.json)
+The measured Qwen2.5-0.5B-Instruct baseline produced 4 schema-valid outputs and 0 exact carts across the 17 holdout examples. That run used the earlier, shorter prompt; the current prompt adds two worked examples and explicit revision/cancellation rules, and has not been re-measured on the local model. To reproduce that run, install the training dependencies and run `python -m eval.benchmark --base-only --max-new-tokens 256`. [Measured baseline JSON](web/baseline.json)
 
 ## Train and benchmark
 
@@ -149,6 +195,9 @@ To benchmark on GitHub Actions, publish the trained adapter to a public Hugging 
 | --- | --- |
 | `data/raw_synthetic.csv` | Reviewed Telugu–English order examples |
 | `src/schema.py` | Pydantic cart schema and shared parser instructions |
+| `src/grounding.py` | Quantity grounding, unit canonicalisation, JSON recovery |
+| `tests/` | Schema, grounding, and scorer unit tests |
+| `eval/grounding_eval.py` | Offline grounding measurement on the reviewed data |
 | `src/prepare_data.py` | Dataset validation and deterministic JSONL generation |
 | `src/app.py` | Streamlit demo for reviewed examples and live parsing |
 | `web/` | Public reviewer desk, order replay tests, and Gemini endpoint |
