@@ -59,7 +59,7 @@ Sample orders replay without any credentials. Live parsing uses your own
 Gemini API key, or a shared demo allowance of 25 requests per day; a failed
 shared-demo call gives its slot back instead of burning the quota.
 
-## Quickstart
+## Quick start
 
 Web desk checks and bundle (Node.js 24):
 
