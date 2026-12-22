@@ -141,3 +141,68 @@ assert.deepEqual((await hallucinated.json()).cart, {
   clarification_questions: ["How much Basmati rice should I add, and in what unit?"],
 });
 console.log("Verified grounding vectors, JSON extraction, 5xx fallback, and hallucinated-quantity handling.");
+
+// Mocked Gemini failure handling (no real key): the same cases
+// tests/test_gemini_parsing.py runs against the Streamlit path.
+// Current AQ. auth keys contain a dot and must be accepted like AIza keys.
+const aqKey = await reconcileRequest(request("3 kg rice, 1 kg onions", "AQ.test-key_123"),
+  async (_url, options) => {
+    assert.equal(options.headers["x-goog-api-key"], "AQ.test-key_123");
+    return modelResponse(JSON.stringify(final.cart));
+  });
+assert.equal(aqKey.status, 200);
+assert.equal((await reconcileRequest(request("test", "key with spaces"))).status, 401);
+// Malformed, empty, truncated, non-JSON, network, and retired-model (404)
+// failures on the default model each recover once on the fallback model.
+for (const first of [
+  () => modelResponse("not a cart"),
+  () => modelResponse('{"items":[]}'),
+  () => Response.json({ candidates: [] }),
+  () => Response.json({ candidates: [{ finishReason: "MAX_TOKENS",
+    content: { parts: [{ text: '{"items": [' }] } }] }),
+  () => new Response("<html>bad gateway</html>", { status: 200 }),
+  () => { throw new TypeError("fetch failed"); },
+  () => new Response(null, { status: 404 }),
+]) {
+  const models = [];
+  const recovered = await reconcileRequest(request("3 kg rice, 1 kg onions", "test_key"),
+    async (url) => {
+      models.push(new URL(url).pathname.split("/").at(-1));
+      return models.length === 1 ? first() : modelResponse(JSON.stringify(final.cart));
+    });
+  assert.equal(recovered.status, 200);
+  assert.deepEqual(models, [MODEL + ":generateContent", FALLBACK_MODEL + ":generateContent"]);
+  assert.equal((await recovered.json()).model, FALLBACK_MODEL);
+}
+// Malformed from both models is a 502, never a guessed cart.
+let malformedCalls = 0;
+const malformedBoth = await reconcileRequest(request("test", "test_key"), async () => {
+  malformedCalls += 1;
+  return Response.json({ candidates: [] });
+});
+assert.equal(malformedBoth.status, 502);
+assert.equal(malformedCalls, 2);
+// Quota, invalid key, and safety blocks are never retried on the fallback:
+// the same key/transcript would fail again and burn quota.
+for (const [reply, status] of [
+  [new Response(null, { status: 429, headers: { "Retry-After": "30" } }), 429],
+  [Response.json({ error: { details: [null, { reason: "API_KEY_INVALID" }] } },
+    { status: 400 }), 401],
+  [Response.json({ promptFeedback: { blockReason: "SAFETY" } }), 422],
+  [Response.json({ candidates: [{ finishReason: "SAFETY" }] }), 422],
+]) {
+  let calls = 0;
+  const result = await reconcileRequest(request("test", "test_key"), async () => {
+    calls += 1;
+    return reply;
+  });
+  assert.equal(result.status, status);
+  assert.equal(calls, 1);
+  if (status === 429) assert.equal(result.headers.get("Retry-After"), "30");
+}
+// A quota answer from the fallback model is still reported as quota.
+const fallbackQuota = await reconcileRequest(request("test", "test_key"),
+  (() => { let calls = 0; return async () =>
+    ++calls === 1 ? new Response(null, { status: 500 }) : new Response(null, { status: 429 }); })());
+assert.equal(fallbackQuota.status, 429);
+console.log("Verified mocked Gemini handling: AQ. keys, malformed/network/404 fallback, quota, invalid key, and safety block without retry.");

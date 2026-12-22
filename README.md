@@ -41,9 +41,12 @@ from 2 kg to 3 kg, and the missing coriander quantity becomes a question.
 1. **Speak** — dictate with Wispr Flow or type each customer message.
 2. **Parse** — Gemini reads the full transcript with a JSON Schema
    (structured output) and a prompt with two worked examples, applying
-   revisions and cancellations in order. If the default model returns a
-   5xx error, the request retries once on a fallback model, in both the
-   web desk and the Streamlit app.
+   revisions and cancellations in order. If the default model is
+   unavailable (a 5xx, a network error, or a retired model name) or
+   returns output that is not a usable cart, the request retries once on
+   a fallback model, in both the web desk and the Streamlit app. Quota,
+   invalid-key, and safety-block failures are not retried, since the same
+   key or transcript would fail the same way.
 3. **Ground** — a deterministic check (no model call) verifies every
    quantity in the returned cart against the transcript. A quantity the
    customer never said — as a digit, a word number, a fraction, or a
@@ -77,8 +80,10 @@ python -m pip install -r requirements.txt
 python -m streamlit run src/app.py
 ```
 
-Reviewed examples work without a key. For live parsing, enter a Gemini API
-key in the app or set `GEMINI_API_KEY`.
+Reviewed examples work without a key. For live parsing, enter your own
+Gemini API key in the app or set `GEMINI_API_KEY`. New `AQ.` auth keys
+and older `AIza` standard keys are both accepted; the key is sent with
+the request and is not saved.
 
 ## Measured: grounding layer
 
@@ -142,13 +147,17 @@ a clarifying question instead of a guessed amount.
 [Get a Gemini API key in Google AI Studio](https://aistudio.google.com/apikey)
 
 Live parsing uses `gemini-3.1-flash-lite` with JSON Schema output and
-falls back to `gemini-3.5-flash-lite` on any 5xx from the default model.
+falls back once to `gemini-3.5-flash-lite` when the default model is
+unavailable (any 5xx, a network/timeout error, or a 404 for a retired
+model name) or returns empty, truncated, or malformed output. A quota
+(429), invalid-key, or safety-block answer is reported as-is, without a
+fallback retry.
 The web worker also supports a shared demo allowance of 25 requests per
 day (resetting at 00:00 UTC) when deployed with a `GEMINI_API_KEY`
 secret and the D1 usage table in `drizzle/`; a failed shared call gives
 its slot back instead of burning the quota.
 
-The Codespaces badge starts the Streamlit implementation on port 8501. In VS Code, open **Ports → 8501 → Open in Browser**. Streamlit also defaults to `gemini-3.1-flash-lite` and falls back to `gemini-3.5-flash-lite` on any 5xx, like the web desk. Set `GEMINI_MODEL` to override it (an override is used as-is, without the fallback).
+The Codespaces badge starts the Streamlit implementation on port 8501. In VS Code, open **Ports → 8501 → Open in Browser**. Streamlit also defaults to `gemini-3.1-flash-lite` and falls back to `gemini-3.5-flash-lite` under the same rules as the web desk. Set `GEMINI_MODEL` to override it (an override is used as-is, without the fallback).
 
 <details>
 <summary>Deploy the Streamlit implementation</summary>
@@ -171,6 +180,13 @@ python -m eval.grounding_eval
 python -m pytest tests -q
 node web/check.mjs
 ```
+
+The Gemini checks (`tests/test_gemini_parsing.py` and the mocked cases in
+`web/check.mjs`) replay scripted Gemini responses — success, malformed
+output, quota, invalid key, safety block, and fallback-model recovery —
+with no key and no network. They verify the handling around a live call,
+not that a real key or model answers; live parsing itself is only
+verified by parsing an order with your own key.
 
 The original reviewed CSV has 117 synthetic transcripts and corresponding JSON carts. The preparation script validates both columns, rejects duplicate transcripts, and recreates a 100-example training split and a 17-example holdout using seed 42. Examples with identical reference carts or at least 90% transcript similarity stay in the same split. GitHub Actions runs dataset validation, the benchmark scorer check, and the web checks on pushes and pull requests targeting `main`; run the grounding measurement and Python unit tests locally with the commands above.
 
@@ -198,10 +214,11 @@ To benchmark on GitHub Actions, publish the trained adapter to a public Hugging 
 | `data/raw_synthetic.csv` | Reviewed Telugu–English order examples |
 | `src/schema.py` | Pydantic cart schema and shared parser instructions |
 | `src/grounding.py` | Quantity grounding, unit canonicalisation, JSON recovery |
-| `tests/` | Schema, grounding, and scorer unit tests |
+| `tests/` | Schema, grounding, scorer, and mocked Gemini parsing tests |
 | `eval/grounding_eval.py` | Offline grounding measurement on the reviewed data |
 | `src/prepare_data.py` | Dataset validation and deterministic JSONL generation |
 | `src/app.py` | Streamlit demo for reviewed examples and live parsing |
+| `src/gemini.py` | Gemini request/response handling and fallback, mocked in tests |
 | `web/` | Public reviewer desk, order replay tests, and Gemini endpoint |
 | `train/finetune_lora.py` | CUDA QLoRA training |
 | `eval/benchmark.py` | Held-out base versus adapter evaluation |

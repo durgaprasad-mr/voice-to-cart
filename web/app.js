@@ -258,20 +258,30 @@ byId("live-form").addEventListener("submit", async (event) => {
       method: "POST",
       headers,
       body: JSON.stringify({ transcript, customerMessage: byId("customer-message").value.trim() }),
+      // The endpoint may try two models at 25s each; allow for both.
+      signal: AbortSignal.timeout(60000),
     });
-    const data = await response.json();
+    // A proxy or deployment error can answer with HTML, not JSON.
+    const data = await response.json().catch(() => null);
     if (!response.ok) {
       if (!key && [401, 429].includes(response.status)) {
         keyField.closest("details").open = true;
         keyField.focus();
       }
-      throw new Error(data.error || "The live parser is unavailable.");
+      throw new Error(data?.error || "The live parser is unavailable. Your messages are still here; try again shortly.");
     }
+    if (!data?.cart) throw new Error("The live parser returned an invalid cart. Try again.");
     renderCart(byId("live-result"), validateCart(data.cart));
     status.textContent = "Cart validated against the JSON schema.";
     keyField.value = "";
   } catch (error) {
-    status.textContent = error.message;
+    // The key stays in the field on failure so a retry needs no retyping;
+    // it is cleared above only after a cart comes back.
+    status.textContent = error.name === "TimeoutError"
+      ? "Gemini took too long to answer. Your messages are still here; try again."
+      : error instanceof TypeError
+        ? "Could not reach the live parser. Check your connection and try again."
+        : error.message;
     previousCart.lastChild.textContent = "No cart was generated for this request.";
   } finally {
     orderFields.disabled = false;
